@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.ico binary
+# Preserve upstream notices byte-for-byte, including intentional final blank lines.
+docs/runtime-licenses/* -text whitespace=-blank-at-eof

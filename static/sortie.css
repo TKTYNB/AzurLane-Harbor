@@ -1,0 +1,50 @@
+.soIntro,.soCard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.soIntro{margin:14px 0;background:var(--soft)}
+.soCard h3,.soIntro h3{margin:0;font-size:16px}
+.soIntro p,.soCard p{margin:8px 0;color:var(--sub)}
+.soIntro p:last-child{margin-bottom:0}
+.soFilters{margin:18px 0;flex-wrap:wrap;gap:12px}
+.soGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;align-items:start}
+.soCard{min-width:0;overflow-wrap:anywhere}
+.soCard.retire{border-color:var(--warn)}
+.soCard .line{gap:8px;flex-wrap:wrap}
+.soTag{font-size:13px;font-weight:700;color:var(--ok)}
+.retire .soTag{color:var(--warn)}
+.review .soTag{color:var(--sub)}
+.soTalents,.soFoot,.soCheck,.soPick{display:flex;align-items:center;gap:6px}
+.soTalents{flex-wrap:wrap;font-size:12px;color:var(--sub)}
+.soTalents span,.soAlt{padding:4px 8px;border-radius:6px;background:var(--soft)}
+.soAlt{margin-top:12px;padding:10px;color:var(--ok);background:var(--tint)}
+.soCard small,.soIntro small{display:block;font-size:13px;color:var(--sub);margin-top:4px}
+.soFoot{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;flex-wrap:wrap;justify-content:space-between}
+.soFoot summary{cursor:pointer;color:var(--primary)}
+.soFoot details[open]{width:100%}
+.soFoot details .hcCat{margin-top:10px}
+.soPick{padding:12px 0;border-top:1px solid var(--line);gap:18px}
+.soPick>span{color:var(--sub)}
+.soCheck{cursor:pointer}
+.soCheck input{width:16px;height:16px;accent-color:var(--primary)}
+.soReminder{color:var(--primary)}
+
+.soGuide{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--surface)}
+.soGuide h2{font-size:18px;margin:0}
+.soGuide p{margin:6px 0 14px;color:var(--sub);line-height:1.65}
+.soGuide .row button{border-color:transparent;height:34px}
+.soGuide .row button[aria-pressed=true]{background:var(--tint);color:var(--primary)}
+.soGuide .line{gap:6px}
+.soGuide small{display:block;font-size:13px;color:var(--sub)}
+.soGuide details{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.soGuide summary{color:var(--primary);cursor:pointer;font-weight:600}
+.soGuide ol{padding-inline-start:22px;max-width:80ch}
+.soPair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.soPair>div{padding:12px 14px;background:var(--soft);border-radius:8px}
+.soPair b,.soUse{color:var(--primary)}
+.soPair button{min-height:28px;height:auto;white-space:normal;text-align:left}
+.soPair p{margin:4px 0;color:var(--text)}
+.soUse{margin:6px 0;color:var(--primary);font-size:13px}
+#catResults{align-items:stretch}
+#catResults article.soCard{display:flex;flex-direction:column}
+#catResults .soTalents{margin-bottom:12px}
+#catResults .soFoot{margin-top:auto}
+#catResults .soAlt{margin:0 0 12px}
+@media(max-width:760px){.soPair{grid-template-columns:1fr}.soGuide{padding:14px}}

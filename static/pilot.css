@@ -1,0 +1,15 @@
+.pilot .body{line-height:1.55}
+.pilot .rp-panel{margin:18px 0}
+.pilot .apReason{background:var(--tint);color:var(--primary);padding:12px;border-radius:10px;overflow-wrap:anywhere}
+.pilot .body>h3,.pilot .soIntro h3{font-size:16px;margin-bottom:6px}
+.pilot .soIntro .row{margin-top:12px}
+.pilot .line,.pilot .row{gap:8px}
+.pilot .apField{display:grid;align-items:center;grid-template-columns:minmax(140px,1fr) minmax(0,1.4fr);gap:14px;border-bottom:1px solid var(--line);padding:9px 4px}
+.apField select,.apField input{width:100%}
+.apField.changed span,.pilot .apDiff b,.apOk{color:var(--ok);font-weight:650}
+.apField.changed select,.apField.changed input{border-color:var(--ok)}
+.apDiff{display:grid;grid-template-columns:1fr 1.15fr auto 1.15fr;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.apWarn,.pilot .soCheck{color:var(--warn)}
+.pilot .soCheck{padding:12px 0}
+.pilot .foot{flex-wrap:wrap}
+@media(max-width:650px){.pilot .apField,.apDiff{grid-template-columns:1fr;gap:6px}.apDiff svg{transform:rotate(90deg)}}

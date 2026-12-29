@@ -1,0 +1,90 @@
+/* Offline. Only public tables and synthetic ships are used. */
+'use strict';
+const assert=require('node:assert/strict');
+global.window=global;
+global.cat=require('./data/catalog.json');
+global.combatData=require('./data/combat.json');
+const {stages}=require('./data/campaign.json');
+const map=(stage,hard=false)=>stages.find(m=>m.stage===stage&&m.hard===hard);
+global.htype=s=>cat.templates[s.template_id].type;
+let language=0;
+global.tr=(...args)=>args[language];
+require('./static/engine.js');
+require('./static/campaign.js');
+const C=Campaign;
+const profile=(stage,hard)=>C.describe(map(stage,hard));
+assert.equal(C.describe(null),null);
+assert.equal(C.describe({stage:'D3'}),null);
+assert.equal(profile('1-1').single,true);
+assert.equal(profile('10-4').boats,true);
+assert.equal(profile('12-3').aa,3);
+assert.equal(profile('13-4',true).url,'https://pasokau.com/stage13_hard');
+assert.equal(profile('14-4',true).url,'https://pasokau.com/stage14_hard');
+assert.equal(profile('14-2',true).asw,false);
+assert.equal(profile('14-3',true).asw,true);
+assert.equal(profile('15-2').asw,false);
+assert.equal(profile('15-3').asw,true);
+assert.equal(profile('16-1').asw,true);
+assert(profile('16-2').boats&&!profile('16-3').boats);
+assert(profile('16-3').aa>profile('16-2').aa);
+const ships=[[10517,105174],[20603,206134],[10208,102174],[10117,101174],[30708,307084],[10126,101264]]
+ .map(([group,template_id],i)=>({id:i+1,group,template_id,level:125,equip:[],spweapon:[]}));
+const [bb,healer,aa,dd,cv,screen]=ships;
+global.byId=new Map(ships.map(s=>[s.id,s]));
+const warehouse={equipment:[16480,25800,17420,17440].map(template_id=>({template_id,idle:1,level:0}))};
+Engine.init(cat,ships,warehouse);
+const push={goal:'push'};
+const attrs={dps:1150,durability:3900,dodge:70,cannon:120,antiaircraft:345,antisub:180};
+const points=(stage,s,r,tags=[],values=attrs,d=push)=>C.bonus(profile(stage),s,r,values,tags,d);
+const aaPoints=stage=>points(stage,aa,4,['aa']);
+assert(aaPoints('15-4')>aaPoints('13-4'));
+assert(aaPoints('13-4')>aaPoints('12-4'));
+assert(aaPoints('12-4')>aaPoints('14-4'));
+assert(aaPoints('16-3')>aaPoints('16-2'));
+assert(points('13-4',aa,4,['aa'])>points('13-4',aa,4));
+assert(points('13-4',{group:29903,template_id:299034,level:125},4)>points('13-4',dd,4));
+assert(points('13-4',aa,4)>points('13-4',aa,4,[],{...attrs,antiaircraft:100}));
+assert(points('14-3',dd,5)>points('14-2',dd,5));
+assert.equal(points('14-3',dd,11),points('14-2',dd,11));
+assert(points('14-3',healer,1,['sustain'])>points('14-3',healer,1));
+assert(points('13-4',aa,3,['frontTank'])>points('13-4',aa,3));
+assert(points('15-4',cv,8)>points('15-4',cv,2));
+assert.equal(points('15-4',cv,8,[],attrs,{...push,solo:true}),0);
+assert.equal(points('1-1',cv,8),0);
+assert(Number.isFinite(points('14-4',bb,0,[],{dps:NaN})));
+assert(points('13-4',bb,0)>points('13-4',{...bb,level:95,max_level:95},0));
+const flat=[bb,healer,null,aa,dd,null,cv,null,null,screen,null,null].map(Engine.make);
+flat[3].gear[2]=16480;
+flat[4].gear[3]=25800;
+flat[1].gear[0]=17420;
+flat[6].gear[0]=17440;  // HVAR does not automatically intercept.
+flat[9].gear[2]=16480; // Only one physical copy. The second is missing.
+const before=JSON.stringify(flat);
+assert(Engine.valid(flat.slice(0,6)));
+assert(Engine.valid(flat.slice(6)));
+const advice=(stage,d=push)=>C.advice(map(stage),flat,d);
+const fifteen=advice('15-4');
+assert.match(fifteen,/3 次旗舰战/);
+assert.match(fifteen,/交替挑战/);
+assert.match(fifteen,/缺装未计/);
+assert.match(fifteen,/防空炮 1/);
+assert.match(fifteen,/防空炮 0/);
+assert.match(fifteen,/迎击槽 1/);
+assert.match(fifteen,/迎击槽 0/);
+assert.match(fifteen,/反潜装备 1/);
+assert.equal((fifteen.match(/反潜装备/g)||[]).length,1);
+assert(!advice('15-2').includes('反潜装备'));
+assert.match(advice('15-3'),/2 次旗舰战/);
+assert.equal((advice('16-4',{solo:true}).match(/class="cp-line"/g)||[]).length,1);
+assert.equal((advice('1-1').match(/class="cp-line"/g)||[]).length,1);
+for(language=0;language<3;language++){
+ for(const stage of stages){
+  const p=C.describe(stage),body=C.advice(stage,flat,push);
+  assert(p&&p.key);
+  assert(body.includes(p.url));
+  assert(!/undefined|NaN|null/.test(body),stage.stage);
+  assert(Number.isFinite(C.bonus(p,aa,4,attrs,['aa'],push)));
+ }
+}
+assert.equal(JSON.stringify(flat),before);
+console.log(`Campaign strategy OK. ${stages.length} stages, 3 languages, formation scores and available gear.`);

@@ -1,0 +1,39 @@
+/* Shared by Research, the AzurPilot tab and the home summary. */
+.rp-home,.rp-title,.rp-checks,.rp-weights{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.rp-home,.rp-title{justify-content:space-between}
+.rp-home{font-size:13px;line-height:1.5;min-width:0;margin:8px 0}
+.rp-home button{font-size:12px;height:30px;flex-shrink:0}
+.rp-panel{min-width:0;color:var(--text);line-height:1.5}
+.rp-panel .rp-title h3{font-size:17px;margin:0}
+.rp-exp .rp-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:12px}
+.rp-exp .rp-advice{margin-bottom:8px}
+.rp-exp .rp-advice strong{color:var(--text)}
+.rp-exp .rp-advice strong.rp-active{color:var(--ok)}
+.rp-exp .rp-advice span{margin-inline-start:12px}
+.rp-panel>[data-r^="exp-pin:"]{margin-bottom:14px}
+.rp-panel p{font-size:13px;color:var(--sub);margin:5px 0 0;overflow-wrap:anywhere}
+.rp-advice{border-radius:10px;background:var(--tint);padding:13px 15px;margin:12px 0 16px;overflow-wrap:anywhere}
+.rp-advice strong{color:var(--primary)}
+.rp-controls{display:grid;grid-template-columns:1fr .9fr 1.3fr;gap:10px}
+.rp-panel label{font-size:13px;min-width:0;color:var(--sub)}
+.rp-controls select{display:block;width:100%;margin-top:4px}
+.rp-checks,.rp-weights{margin:12px 0}
+.rp-checks label,.rp-weights label{display:flex;align-items:center;gap:6px}
+.rp-checks input{accent-color:var(--primary);height:16px;width:16px;margin:0}
+.rp-panel input[type=number]{width:74px;height:32px;padding:3px 6px}
+.rp-panel details{border-top:1px solid var(--line)}
+.rp-panel summary{padding:10px 0;cursor:pointer;font-size:14px;font-weight:650}
+.rp-panel details[open]{padding-bottom:12px}
+.rp-scroll{overflow:auto;max-height:min(42vh,380px);overscroll-behavior:contain;margin-top:6px}
+.rp-scroll table{font-size:13px;border-spacing:0;border-collapse:separate;width:100%;font-variant-numeric:tabular-nums}
+.rp-scroll :is(th,td){padding:8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.rp-scroll th:first-child{text-align:left;white-space:normal;min-width:110px;max-width:300px;overflow-wrap:anywhere}
+.rp-scroll small{display:block;font-size:12px;color:var(--sub);font-weight:400}
+.rp-scroll thead th{position:sticky;top:0;z-index:1;background:var(--soft);font-weight:550}
+.rp-scroll td:last-child{color:var(--primary);font-weight:650}
+@media(max-width:650px){
+ .rp-controls{grid-template-columns:1fr 1fr}
+ .rp-panel:not(.rp-exp) .rp-controls label:last-child{grid-column:1/-1}
+ .rp-checks,.rp-weights{gap:8px 12px}
+ .rp-scroll :is(th,td){padding:6px}
+}

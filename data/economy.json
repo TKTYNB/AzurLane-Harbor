@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "region": "JP",
+  "languages": ["cn", "en", "jp"],
+  "presets": [
+    {
+      "id": "ranger-cassin",
+      "kind": "cheap",
+      "title": ["高练度 1+1 · μSP", "High-level duo · μSP", "高練度の2隻編成 · μSP"],
+      "slots": [[10704], [], [], [10103], [], []],
+      "zeroBreak": [],
+      "retrofit": [],
+      "text": ["突击者负责空袭，卡辛带回复或护盾设备。两舰满破 Lv.125 时每战共 16 油。", "Ranger launches airstrikes. Give Cassin healing or shields. At Lv.125 and max limit break, the pair costs 16 oil per battle.", "レンジャーで空襲し、カッシンには回復・シールド設備を装備。両艦完凸Lv.125で1戦16。"],
+      "note": ["《共鸣的Passion》μSP 旧例。此关无油耗上限，练度不足时请另备 Boss 队。", "Historical Heart-Linking Harmony μSP example. No cap here. Bring a separate boss fleet if needed.", "「共鳴のパッション」μSPの過去例。燃料上限なし。厳しければボス艦隊を別に用意。"],
+      "source": "ロイヤルおじさん",
+      "url": "https://pasokau.com/event-kyoumeinopaxtusyon"
+    },
+    {
+      "id": "zero-ranger-downes",
+      "kind": "cheap",
+      "title": ["零破 1+1 · SP3", "No-limit-break duo · SP3", "無凸2隻 · SP3"],
+      "slots": [[10704], [], [], [10104], [], []],
+      "zeroBreak": [10704, 10104],
+      "retrofit": [],
+      "text": ["用零破突击者和唐斯刷低等级关。站不住时加一艘零破卡辛。", "Use Ranger and Downes with no limit breaks for low-level maps. Add an unbroken Cassin for safety.", "低レベル海域向けの無凸レンジャーとダウンズ。耐久が足りなければ無凸カッシンを追加。"],
+      "note": ["《共鸣的Passion》旧例。SP4 建议降到安全海域，再配跨队支援、指挥喵和强化装备。", "Historical Heart-Linking Harmony example. For SP4, lower threat to Safe and prepare cross-fleet support, Meowfficers and upgraded gear.", "「共鳴のパッション」の過去例。SP4は安全海域化し、別艦隊支援・オフニャ・装備強化を推奨。"],
+      "source": "ロイヤルおじさん",
+      "url": "https://pasokau.com/event-kyoumeinopaxtusyon"
+    },
+    {
+      "id": "unicorn-ddg",
+      "kind": "cheap",
+      "title": ["活动道中 · 回复与导弹", "Event mobs · Healing and missiles", "イベント道中 · 回復とミサイル"],
+      "slots": [[20603], [], [], [50102, 50101], [], []],
+      "zeroBreak": [],
+      "retrofit": [50102, 50101],
+      "text": ["独角兽带前卫模式的抚顺改，普通活动图优先。困难道中可换高练度鞍山改。", "Pair Unicorn with Fu Shun Retrofit in vanguard mode for Normal. A well-trained An Shan Retrofit is an option for Hard mobs.", "ノーマルはユニコーンと前衛の撫順改。ハード道中は高練度の鞍山改も候補。"],
+      "note": ["旧活动 T1–T6 实例。困难关另备 Boss 队，原作者在 HT6 增加一名前卫才达到出击要求。", "Past T1–T6 example. Use a boss fleet on Hard. The author added a vanguard ship to meet HT6 requirements.", "過去のT1～T6の例。ハードではボス艦隊を併用。HT6は出撃条件を満たすため前衛を1隻追加。"],
+      "source": "エンリコ神父",
+      "url": "https://note.com/enrico_pucci/n/nf832374987d6"
+    },
+    {
+      "id": "fletcher-transition",
+      "kind": "train",
+      "title": ["前期过渡 · 弗莱彻队", "Early maps · Fletcher squad", "序盤の周回 · フレッチャー隊"],
+      "slots": [[10704, 10602], [], [], [10109], [10115], [10113, 10114]],
+      "zeroBreak": [10704, 10602, 10109, 10115, 10113, 10114],
+      "retrofit": [],
+      "text": ["零破轻航带弗莱彻和两艘同级白皮驱逐。弗莱彻的强化技能覆盖整个前卫。", "Use a light carrier with Fletcher and two common Fletcher-class destroyers, all without limit breaks. Fletcher buffs the vanguard.", "無凸軽空母と無凸フレッチャー級3隻。フレッチャーのスキルで同型艦の前衛を強化。"],
+      "note": ["早期主线道中示例。敌方等级升高后改用成熟舰队，Boss 单独处理。", "Early campaign mobs only. Field a stronger fleet as enemy levels rise and use a separate boss fleet.", "序盤の通常海域道中向け。高レベル海域では戦力を増やし、ボス戦は別艦隊へ。"],
+      "source": "GameWith",
+      "url": "https://gamewith.jp/azurlane/article/show/77343"
+    },
+    {
+      "id": "cowpens-fushun",
+      "kind": "cap",
+      "title": ["活动 D3 · 低于上限", "Event D3 · Below the cap", "イベントD3 · 上限以下の周回"],
+      "slots": [[10725], [], [], [50102], [], []],
+      "zeroBreak": [10725],
+      "retrofit": [50102],
+      "text": ["零破科本斯搭配前卫模式的抚顺改。作者以强化至 +13 的防空炮实测。", "Pair Cowpens at zero limit breaks with Fu Shun Retrofit in vanguard mode. The author used +13 anti-air guns.", "無凸カウペンスと前衛の撫順改。実例では強化値+13の対空砲を使用。"],
+      "note": ["日服九周年活动 D3 实例。请用另一队补足出击条件。若打不稳，可在周回上限生效后补满练级位。", "JP 9th-anniversary D3 example. Meet sortie requirements with the second fleet. Fill training slots under the cap if clears are unreliable.", "日本版9周年イベントD3の例。別艦隊で出撃条件を補い、不安定なら周回モードの燃料上限を活用して育成艦を追加。"],
+      "source": "エンリコ神父",
+      "url": "https://note.com/enrico_pucci/n/n9496d4f29a63"
+    },
+    {
+      "id": "campaign-12-4",
+      "kind": "train",
+      "title": ["12-4 · 带队练级", "12-4 · Training core", "12-4 · 育成の軸"],
+      "slots": [[20603], [], [], [29903], [], []],
+      "zeroBreak": [],
+      "retrofit": [20603],
+      "text": ["独角兽改提供回复，柴郡负责防空。另四格放待练舰，原例后排带赤城、加贺。", "Unicorn Retrofit heals and Cheshire handles anti-air. Fill four slots with trainees. The example includes Akagi and Kaga.", "ユニコーン改の回復とチェシャーの対空で育成艦4隻を支援。元の例では赤城・加賀も編成。"],
+      "note": ["仅列带队核心，请补齐再出击。普通 12-4 周回上限为道中 42、Boss 55。弹尽后打 Boss 可能变慢。", "Fill the fleet before sortie. Normal 12-4 caps are 42 for mobs and 55 for bosses in Clearing Mode. Running out of ammo can slow the boss fight.", "育成艦を足して出撃。通常12-4の周回上限は道中42・中枢55。弾切れ時はボス戦が長引く場合あり。"],
+      "source": "エンリコ神父",
+      "url": "https://note.com/enrico_pucci/n/n5be7d1cb2aef"
+    }
+  ]
+}

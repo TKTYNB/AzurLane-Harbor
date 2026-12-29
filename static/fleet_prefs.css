@@ -1,0 +1,15 @@
+#fpQuery{width:100%;margin:16px 0}
+#fpRows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
+.fpShip{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:8px}
+.fpShip div{min-width:0;flex:1}
+.fpShip b,.fpShip small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fpShip small{color:var(--sub)}
+.fpShip img{width:44px;height:44px;object-fit:cover;border-radius:6px}
+.fpBanned{border-color:var(--alert);color:var(--alert)}
+.fpTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fpTools button{font-size:13px;height:32px;padding:0 10px}
+.fpTools button:not(:hover){background:transparent}
+.fpTools .soReminder{margin-left:auto}
+.fpGoals{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.fpGoals [aria-pressed=true]{background:var(--primary);color:var(--background)}
+.fleetTools,.fleetTools>.row{flex-wrap:wrap;gap:8px}

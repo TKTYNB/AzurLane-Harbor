@@ -1,0 +1,31 @@
+.hcPanel {
+  margin:10px 0;
+  border-top:1px solid var(--line);
+  padding-top:10px;
+  color:var(--text);
+  container-type:inline-size;
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+.hcPanel summary {cursor:pointer;line-height:1.5;font-weight:600}
+.hcPanel summary span {font-weight:450;font-size:13px;color:var(--sub);margin-left:9px}
+.hcPanel p,.hcValues {margin:7px 0;color:var(--sub);line-height:1.55;font-size:13px}
+.hcActions,.hcCards,.hcInspect {display:grid;gap:12px;align-items:start;margin:12px 0}
+.hcActions {grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+.hcCards {grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));padding:12px 0;border-block:1px solid var(--line)}
+.hcInspect {grid-template-columns:minmax(190px,29%) 1fr;border-top:1px solid var(--line);padding-top:12px}
+.hcPanel label {display:grid;gap:4px;font-size:13px;color:var(--sub)}
+.hcPanel select {color:var(--text);width:100%;text-overflow:ellipsis}
+.hcCat h4 {font-size:14px;line-height:1.5;margin:0}
+.hcRatios {display:flex;gap:4px 12px;flex-wrap:wrap;font-size:13px;color:var(--primary);font-weight:600}
+.hcSkill {margin:8px 0;font-size:13px}
+.hcSkill p {margin:5px 0}
+.hcCat ul {list-style:none;padding:0;margin:8px 0 0;font-size:13px;line-height:1.5}
+.hcCat li {color:var(--sub)}
+.hcCat li+li {margin-top:5px}
+.hcCat b {color:var(--text);font-weight:550;margin-right:5px}
+.hcUnknown {color:var(--warn)}
+@container (max-width:540px){
+  .hcInspect {grid-template-columns:1fr}
+  .hcPanel>summary span {display:block;margin:4px 0 0 14px}
+}

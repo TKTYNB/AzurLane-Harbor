@@ -1,0 +1,57 @@
+/* These views use the same dialog and local theme as the account controls. */
+.sg-guide,.sg-progress,.sg-failure,.sg-empty{color:var(--text);line-height:1.55;overflow-wrap:anywhere}
+.sg-guide p,.sg-progress p,.sg-failure p,.sg-empty p{color:var(--sub);line-height:1.6;margin:4px 0 0}
+.sg-steps,.sg-track{list-style:none;margin:0;padding:0}
+.sg-number{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;font-size:13px;font-weight:650;color:var(--primary);background:var(--tint)}
+.sg-steps li{display:flex;align-items:flex-start;gap:12px}
+.sg-steps li{position:relative;padding-bottom:18px}
+.sg-steps li:not(:last-child)::after{content:"";position:absolute;left:12px;top:30px;bottom:4px;border-left:1px solid var(--line)}
+.sg-steps strong{font-size:15px;line-height:26px}
+.sg-steps p{font-size:14px;margin-top:2px}
+dialog.sync{width:min(715px,94vw)}
+.sg-steps li:last-child{padding-bottom:0}
+.sg-track{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.sg-track li{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sub)}
+.sg-track .sg-number{width:24px;height:24px;background:var(--soft);color:inherit}
+.sg-track [aria-current]{color:var(--primary);font-weight:650}
+.sg-track [aria-current] .sg-number{color:var(--surface);background:var(--primary)}
+.sg-track .sg-number:has(svg){color:var(--ok);background:var(--water,var(--soft))}
+.sg-action,.sg-time,.sg-complete{display:flex;align-items:center;gap:8px}
+.sg-action{justify-content:space-between;flex-wrap:wrap}
+.sg-action>strong{font-size:17px}
+.sg-time{gap:4px;color:var(--primary);font-size:14px;font-weight:600;white-space:nowrap}
+.sg-time span{color:var(--sub);font-size:13px;font-weight:400;margin-right:3px}
+.sg-time strong{font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
+.sg-progress p,.sg-failure p{margin-top:8px}
+.sg-complete{color:var(--ok);font-weight:650}
+.sg-empty{width:min(100%,480px);margin:clamp(48px,14dvh,180px) auto 0;padding:0 14px;text-align:center}
+.sg-empty>svg{color:var(--primary)}
+.sg-empty h1{margin:14px 0 8px}
+.sg-empty button{margin:20px 3px 0}
+.sg-instances #instanceRegion.sg-warning{color:var(--warn)}
+@media(max-width:510px){
+ .sg-steps li{gap:10px;padding-bottom:14px}
+ .sg-steps strong{font-size:14px}
+ .sg-steps p{font-size:13px}
+ .sg-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:start;margin-bottom:14px;padding-bottom:14px}
+ .sg-track li{flex-direction:column;gap:5px;text-align:center;font-size:12px}
+ .sg-action{flex-direction:column-reverse;align-items:flex-start;gap:6px}
+ .sg-action>strong{font-size:16px}
+}
+
+.sg-instances{border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:12px 14px;margin-bottom:18px}
+.sg-instances button{height:30px;font-size:13px;padding:0 9px}
+.sg-instances select{width:100%;margin-top:9px}
+.sg-instances p,.sg-instances details{font-size:13px;color:var(--sub);margin:8px 0 0}
+.sg-instances details{max-height:135px;overflow:auto}
+.sg-instances details div{display:flex;justify-content:space-between;gap:12px;padding:6px 0}
+.sg-instances details div span:first-child{overflow-wrap:anywhere}
+.sg-instances details div span:last-child{flex:none}
+.sg-instances summary{cursor:pointer}
+
+.sg-risk{padding:12px 14px;border:1px solid var(--warn);border-radius:10px;margin-bottom:16px}
+.sg-risk strong{color:var(--warn);font-size:15px}
+.sg-risk p,.sg-risk a{font-size:13px}
+.sg-risk a{display:inline-block;margin-top:6px;color:var(--primary);text-underline-offset:3px}
+.sg-confirm{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;font-weight:600;cursor:pointer;padding:10px;background:var(--soft);border-radius:8px}
+.sg-confirm input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:var(--primary)}

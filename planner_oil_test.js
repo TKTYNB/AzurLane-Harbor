@@ -1,0 +1,82 @@
+'use strict';
+// No account, server or network. Run node planner_oil_test.js.
+const assert=require('node:assert/strict');
+global.window=global;
+const listeners={};
+global.document={addEventListener:(name,fn)=>{listeners[name]=fn}};
+let language=0;
+global.tr=(...values)=>values[language];
+global.L=global.esc=String;
+global.formatNum=n=>n??'—';
+global.link=global.img=global.ic=()=> '';
+global.looks=()=>false;
+global.def=s=>cat.ships[s.group];
+global.shipName=s=>def(s).cn;
+global.cat=require('./data/catalog.json');
+global.fuelData=require('./data/fuel.json');
+global.dialog={scrollTop:0,querySelector:()=>null};
+global.showModal=()=>{};
+global.plan=()=>plans[0];
+for(const name of ['engine','fuel','planner'])require('./static/'+name+'.js');
+const templateIds=[107044,101034,105174,101174,307084,301144,305104,102054];
+const roster=templateIds.map((template_id,i)=>({id:i+1,template_id,level:125,group:Math.floor(template_id/10)}));
+Engine.init(cat,roster,{});
+HarborFuel.init(fuelData,roster);
+const pair=i=>[Engine.make(roster[2*i]),null,null,Engine.make(roster[2*i+1]),null,null];
+const a=pair(0),b=pair(1),c=pair(2),d=pair(3);
+const stage=fuelData.stages.find(s=>s.id===1204);
+assert(stage);
+const initial=()=>({view:'oilCalc',stage:stage.id,mobPlan:0,bossPlan:0});
+function verify(state,mobs,boss){
+ const body=Planner.oilWindow(state).body;
+ const x=HarborFuel.fleet(mobs,stage.mob).cost;
+ const y=HarborFuel.fleet(boss,stage.boss).cost;
+ assert(Number.isFinite(x)&&Number.isFinite(y));
+ assert(body.includes(`${stage.entry} + ${stage.battles-1} × ${x} + ${y} = ${stage.entry+(stage.battles-1)*x+y}`));
+ assert(!body.includes('undefined')&&!body.includes('NaN'));
+ assert(!body.includes('class="borrow"'));
+ return body;
+}
+assert.notEqual(HarborFuel.fleet(a).cost,HarborFuel.fleet(b).cost);
+global.plans=[{name:'Classic',slots:a},{name:'Other',slots:b}];
+verify(initial(),a,a);
+verify({...initial(),bossPlan:1},a,b);
+require('./static/siren.js');
+require('./static/fleet_mode.js');
+const event=FleetMode.bind({name:'E',mode:'event',team:1,teams:[a,b]});
+const dual=FleetMode.bind({name:'D',mode:'dual',team:1,teams:[a,b],solo:true});
+const world=FleetMode.bind({name:'W',mode:'siren',team:3,preset:3,teams:[a,b,c,d]});
+plans=[event,dual,world,...plans];
+const snapshot=structuredClone(plans);
+const state=initial();
+for(language=0;language<3;language++){
+ const html=verify(state,a,b);
+ assert(html.includes('E · '+FleetMode.role(event,1)));
+ assert(html.includes('D · '+FleetMode.role(dual,1)));
+ assert(html.includes('W · '+FleetMode.role(world,3)));
+ assert(html.includes('value="0/0" selected'));
+ assert(html.includes('value="0/1" selected'));
+}
+language=0;
+assert(verify({...initial(),mobPlan:1,bossPlan:1},a,a).includes('一队全清'));
+assert(verify({...initial(),mobPlan:2,bossPlan:2},a,b).includes('大型作战'));
+global.modalStack=[state];
+function change(key,value){
+ listeners.change({target:{dataset:{pl:key},value}});
+}
+change('mobPlan','2/2');
+change('bossPlan','2/3');
+verify(state,c,d);
+change('stage','0');
+assert(!Planner.oilWindow(state).body.includes('class="calcResult"'));
+change('stage',String(stage.id));
+verify(state,c,d);
+change('mobPlan','3');
+verify(state,a,d);
+change('bossPlan','3');
+verify(state,a,a);
+assert.deepEqual(plans,snapshot);
+plans.push({name:'Blank',slots:Array(6).fill(null)});
+const incomplete=Planner.oilWindow({...initial(),bossPlan:5}).body;
+assert(incomplete.includes('class="borrow"')&&!incomplete.includes('class="calcResult"'));
+console.log('Oil OK: single, event, dual solo, Op. Siren, stage changes and incomplete fleets');

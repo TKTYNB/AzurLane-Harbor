@@ -1,0 +1,31 @@
+.cf-box,.cf-catalog{color:var(--text);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.cf-box{border-block-start:1px solid var(--line);margin:12px 0 0;padding:12px 0 0}
+.cf-box summary{padding-block:5px;color:var(--primary);font-weight:600;cursor:pointer}
+.cf-box small,.cf-catalog small,.cf-card header>span,.cf-catalog>p,.sr-cross>small,.sr-edit small{display:block;color:var(--sub);font-size:12px;line-height:1.5}
+.cf-line{display:grid;grid-template-columns:minmax(78px,14%) minmax(0,1fr);gap:10px;align-items:baseline;border-top:1px solid var(--line);padding:6px 0}
+.cf-line [data-status]{color:var(--sub);font-size:12px}
+.cf-line [data-status=active]{color:var(--primary);font-weight:650}
+.cf-line [data-status=unknown]{color:var(--warn)}
+.cf-table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:13px;margin:8px 0;text-align:center;font-variant-numeric:tabular-nums}
+.cf-table td,.cf-table th{padding:7px 4px;border-block-end:1px solid var(--line);text-align:center;overflow-wrap:anywhere;white-space:normal}
+.cf-table thead,.cf-table th{color:var(--sub);font-size:12px;background:var(--soft)}
+.cf-table td b{color:var(--primary)}
+.cf-table td small{font-size:11px}
+.cf-filters,.cf-card header,.cf-card footer,.cf-card header button{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.cf-filters{margin-bottom:7px}
+.cf-filters button,.cf-card footer .btn{font-size:12px;min-height:30px;height:auto;padding:5px 10px}
+.cf-filters button[aria-pressed=true]{color:var(--primary);background:var(--tint);border-color:var(--primary)}
+.cf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:0 20px}
+.cf-card{min-width:0;padding:12px 0;border-top:1px solid var(--line)}
+.cf-card header{justify-content:space-between;margin-block-end:8px}
+.cf-card header button{padding:1px 4px 1px 0;height:auto;text-align:start;justify-content:flex-start;border-color:transparent;white-space:normal}
+.cf-card header button:hover{background:var(--tint)}
+.cf-icon{width:38px;height:42px;display:grid;border-radius:5px;overflow:hidden}
+.cf-icon img{object-fit:cover;min-height:0;min-width:0;width:100%;height:100%}
+.cf-card p,.cf-box p{margin:5px 0}
+.cf-card strong{font-size:12px;color:var(--primary)}
+.cf-card footer{margin-top:8px}
+@media(max-width:620px){
+ .cf-table th,.cf-table td{font-size:11px;padding:6px 2px}
+ .cf-line{grid-template-columns:1fr;gap:1px}
+}
