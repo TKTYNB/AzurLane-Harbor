@@ -48,7 +48,8 @@
     const list=open.length?open:stages().filter(m=>m.start===stages().at(-1)?.start);
     const selected=list.find(m=>m.stage==='D3')||list[0];
     return {stage:selected?.id,goal:root.FleetPrefs?.goal()||'auto',solo:false,clear:true,
-      target:120,expBonus:false,team:0,editor:null,current:null,baseline:structuredClone(slots())};
+      target:120,expBonus:false,team:0,editor:null,current:null,baseline:structuredClone(slots()),
+      baselineContext:root.FleetMode?.damage?.(slots())};
   }
 
   // Only the two surface fleets count toward the stat check. No cat or combat buffs.
@@ -87,7 +88,17 @@
     const ship=byId.get(slot.id);
     const result=evaluate(slot,i%6,copies),stats=result?.stats;
     return {level:ship.level,cannon:stats?.fp,torpedo:stats?.trp,air:stats?.avi,reload:stats?.rld,
-      dps:result?.dps,...extras(ship,slot,copies)};
+      mounts:result?.mounts,dps:result?.dps,...extras(ship,slot,copies)};
+  }
+
+  // Include selected submarines only for air control, outside the search loop.
+  function airSupport(d,flat){
+    const slots=inventorySlots(d,flat),team=slots.slice(flat.length);
+    if(!team.length)return null;
+    const copies=Engine.allocateMany(slots).slice(flat.length);
+    const evaluate=Combat.evaluator(team,{pair:'off'});
+    const panels=team.map((s,i)=>panel(s,i,copies[i],evaluate));
+    return {team,panels,copies};
   }
 
   function compare([key,operator,need],rows){
@@ -120,6 +131,11 @@
   // A short row may omit a restricted ship if it fills another restricted
   // position. A full row must occupy all restrictions. Slots are displayed in
   // template order so a partial row has no ambiguous free position.
+  function enemyLevel(d,stage,team){
+    if(!campaign(d))return 125;
+    return (team===1||d.solo?stage.bossLevel:stage.mobLevel)||125;
+  }
+
   function verify(d,flat){
     const stage=stageOf(d),errors=[],seen=new Set();
     const copies=Engine.allocateMany(inventorySlots(d,flat)).slice(0,flat.length);
@@ -131,8 +147,8 @@
       const healthy=Engine.valid(team)&&team.slice(0,3).some(Boolean)&&team.slice(3).some(Boolean);
       let valid=healthy;
       if(!healthy)errors.push(label+' · '+tr('需要有效的主力与先锋','Needs valid main and vanguard ships','有効な主力と前衛が必要'));
-      const evaluate=Combat.evaluator(team,{pair:'off'});
-      const own=[];
+      const evaluate=Combat.evaluator(team,{pair:'off',enemyLevel:enemyLevel(d,stage,k)});
+      const own=[],panels=Array(6).fill(null);
       for(let r=0;r<6;r++){
         const i=k*6+r,s=flat[i];
         if(!s)continue;
@@ -142,7 +158,8 @@
         }
         seen.add(s.id);
         if(copies[i].some(c=>c.status==='missing'))errors.push(label+' #'+(r+1)+' · '+tr('装备库存不足','Gear unavailable','装備不足'));
-        own.push(panel(s,i,copies[i],evaluate));
+        panels[r]=panel(s,i,copies[i],evaluate);
+        own.push(panels[r]);
       }
       for(const start of [0,3]){
         const limits=stage.limits.slice(k*6+start,k*6+start+3);
@@ -153,7 +170,7 @@
         }
       }
       if(valid)rows.push(...own);
-      teams.push({team,dps:own.reduce((n,r)=>n+(r.dps||0),0)});
+      teams.push({team,panels,dps:own.reduce((n,r)=>n+(r.dps||0),0)});
     }
     const conflict=root.FleetPrefs?.check(flat);
     if(conflict)errors.push(conflict);
@@ -233,10 +250,11 @@
         }
         if(active&&profile)rank+=root.Campaign.bonus(profile,s,i,values,tags,d);
         // Only fighting fleets earn experience. Prefer the more frequent mob battles.
-        if(active&&qualifies(s,exp,i))rank+=d.goal==='push'?(i<6?32:14):(i<6?100:60);
+        const earnsExp=active&&qualifies(s,exp,i);
+        if(earnsExp)rank+=d.goal==='push'?(i<6?32:14):(i<6?100:60);
         if(locks.has(s.group))rank+=1e7;
         if(stage.limits[i].length||r===0||r===3)rank+=1e5;
-        choices.push({ship:s,rank,values});
+        choices.push({ship:s,rank,values,task:earnsExp});
       }
       return choices;
     });
@@ -266,7 +284,10 @@
       const initial=selectTeams(d,options,weights);
       const picks=d.solo&&root.CrossFleet?selectTeams(d,options,weights,group(initial,0)):initial;
       const next=verify(d,equip(d,picks));
-      if(next.valid)return next;
+      if(next.valid){
+        if(!campaign(d)||d.goal!=='push'||!root.Squad)return next;
+        return root.Squad.optimize(stageOf(d),d,options,next,ships=>verify(d,equip(d,ships)));
+      }
       let gap=next.errors.length*100;
       for(const rule of next.props){
         gap+=rule.gap==null?5:rule.gap/Math.max(1,rule.need);
@@ -490,7 +511,10 @@
     const members=lists[d.team].map((s,r)=>member(d,m,d.team*6+r,exp));
     const cross=lists[1]&&root.CrossFleet?.summary?.(lists[1],lists[0],'event')||'';
     const other=d.solo||!lists[1]?'':root.CrossFleet?.summary?.(lists[0],lists[1],'event')||'';
-    const info=tr('点头像换舰，点装备换装。橙色标记需调拨。共用库存，整套保存。DPS 按中甲 Lv.125 参考估算，省油时请确认战力与弹药。',
+    const info=campaign(d)?tr(
+      '点头像或装备调整。橙色表示调拨。武器 DPS 按本关敌方等级上限和中甲估算，不含指挥喵。',
+      'Select portraits or gear to edit. Orange indicates transfers. Weapon DPS uses the stage level cap and medium armor without cats.',
+      '艦と装備を押して変更。橙は移動。武器DPSは海域の敵最高レベル・中装甲・オフニャなしで試算。'):tr('点头像换舰，点装备换装。橙色标记需调拨。共用库存，整套保存。DPS 按中甲 Lv.125 参考估算，省油时请确认战力与弹药。',
       'Select a portrait or gear to edit. Orange marks borrowed gear. Inventory is shared. Save as one plan. DPS uses medium armor at Lv.125. Check strength and ammo on low-oil runs.',
       '顔を押して艦を、装備を押して装備を変更します。橙は移動が必要な装備です。在庫を共有し、一括保存します。DPSは中装甲Lv.125基準。省燃費時は戦力と弾薬を確認してください。');
     const source=d.mode!=='dual'&&eventRules.sources?.checks?link(eventRules.sources.checks,tr('判定依据','Rules','判定資料')):'';
@@ -560,8 +584,12 @@
       }
       return;
     }
-    if(x==='dps')return push('damage',{slots:structuredClone(d.current.teams[d.team].team),
-      baseline:d.baseline,groupSlots:structuredClone(inventorySlots(d,d.current.flat)),offset:d.team*6});
+    if(x==='dps'){
+      const level=enemyLevel(d,stageOf(d),d.team);
+      return push('damage',{slots:structuredClone(d.current.teams[d.team].team),
+        baseline:d.baseline,baselineContext:d.baselineContext,groupSlots:structuredClone(inventorySlots(d,d.current.flat)),
+        offset:d.team*6,enemyLevel:level||125});
+    }
     if(x==='swap'||x==='equip')edit(d,x,n);
     else if(x==='team'){d.team=n;d.showSubs=false;d.editor=null}
     else if(x==='subs'){d.showSubs=true;d.editor=null}
@@ -595,5 +623,5 @@
     if(d.editor)dialog.querySelector('.ev-editor select')?.focus();
   }
 
-  root.EventTeams={expSummary,stageOf,stages,isActive,conditions,start,render,act,build,verify,compare,oil};
+  root.EventTeams={expSummary,stageOf,stages,isActive,conditions,start,render,act,build,verify,compare,oil,airSupport};
 })(window);

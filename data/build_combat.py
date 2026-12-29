@@ -172,7 +172,8 @@ def ship_tables(data, catalog):
             continue
         group = tmp(i, 'group_type')
         row = dict(base=project(base), gain=project(growth), mounts=mounts, eff=eff,
-                   type=ship(i, 'type'), group=group, preload=ship(i, 'preload_count') or [])
+                   type=ship(i, 'type'), armor=ship(i, 'armor_type'), group=group,
+                   preload=ship(i, 'preload_count') or [])
         extra = project(ship(i, 'attrs_growth_extra') or [0]*6)
         if any(extra):
             row['extra'] = extra

@@ -1,0 +1,71 @@
+/* No account or downloaded tables. */
+'use strict';
+const assert=require('node:assert/strict');
+global.window=global;
+global.combatData={ships:{12:{armor:1}}};
+require('./static/combat.js');
+require('./static/incoming.js');
+const actor={level:125,hit:100,luck:50,fp:100,avi:200,trp:150,rld:100,weapons:[5]};
+const defender={template_id:12,level:125};
+const panel={level:125,durability:5000,antiaircraft:150,dodge:98,luck:50};
+const gun={type:1,attr:1,reload:6*Math.sqrt(3.14*200)*5,first:1,delay:1,preload:true,
+  shots:[[50,3,100,100,1,.8,.6]],bullets:[{type:1,random:0}]};
+const air={...gun,type:10,attr:4,planes:[{id:900,crash:100,count:2}]};
+const sample=(w=gun,params={},e=actor)=>Incoming.estimate(e,{5:w},defender,[],{panel,duration:10,...params});
+const close=(a,b)=>assert(Math.abs(a-b)<1e-7,a+' != '+b);
+const baseline=sample();
+assert.equal(baseline.target.armor,'light');
+assert(!baseline.target.assumedArmor);
+assert.deepEqual(baseline.events.map(e=>e.time),[1,7]);
+assert.equal(baseline.weapons[0].count,2);
+assert.equal(baseline.events[1].total,baseline.total);
+close(baseline.hit,.6);
+close(baseline.crit,.05+100/2198);
+const expectation=(101*(1-baseline.crit)+(150+151+153)/3*baseline.crit);
+close(baseline.total,expectation*.4*.6*3*2);
+close(baseline.events[0].hit,.4*.6);
+close(sample(gun,{contact:80}).total,2*baseline.total);
+assert(sample(gun,{armor:'heavy'}).total<baseline.total);
+assert(sample(gun,{safe:10}).hit<baseline.hit);
+assert(sample(gun,{defense:20}).total<baseline.total);
+assert(sample(gun,{mitigation:20}).total<baseline.total);
+assert(sample(gun,{dodgePercent:-8}).hit>baseline.hit);
+assert.equal(sample(gun,{enemyAirPercent:20}).total,baseline.total);
+assert(sample(air,{enemyAirPercent:20}).total>sample(air).total);
+assert.equal(sample(air).crash[0].damage,181);
+assert.equal(sample(air).events[0].kind,'air');
+assert.equal(sample({...gun,type:3,attr:2},{torpedoContact:0}).total,0);
+assert.equal(sample({...gun,preload:false}).events[0].time,6);
+assert.equal(sample({...gun,preload:false},{duration:2}).total,0);
+assert.equal(sample(gun,{panel:{}}).total,null);
+assert.equal(sample(gun,{panel:{...panel,dodge:null}}).total,null);
+delete combatData.ships[12].armor;
+assert(sample().target.assumedArmor);
+assert.equal(sample().target.armor,'medium');
+combatData.ships[12].armor=1;
+const arc={...gun,bullets:[{type:2,ignite:5000}]};
+const burn=sample(arc,{duration:20,arcingContact:100,contact:0});
+assert(burn.events.every(e=>e.arcing));
+close(burn.burn.chance,1-.7**12);
+assert(burn.burn.damage>0&&burn.burn.damage<=65*5);
+assert.equal(sample(arc,{duration:3}).burn.damage,0);
+assert.equal(sample(arc,{arcingContact:0}).burn.chance,0);
+assert.equal(sample(arc).total,baseline.total);
+const long={...gun,delay:300,first:0,shots:[[10,2100,100,100,1,.8,.6]],bullets:[{type:1,emit:[0,0,21,3,100]}]};
+const short=sample(long,{duration:7});
+assert.equal(short.events.length,63);
+close(short.total,short.weapons[0].volley*.03);
+const phases=[
+  {index:0,switchType:1,switchParam:2,switchTo:1,add:[],remove:[]},
+  {index:1,switchType:1,switchParam:3,switchTo:2,add:[5],remove:[]},
+  {index:2,switchType:1,switchParam:2,switchTo:1,add:[],remove:[5]}
+];
+const boss={...actor,weapons:[99],phaseWeapons:[5],phases};
+assert.equal(sample(gun,{},boss).total,null);
+assert.deepEqual(sample(gun,{},boss).skipped,[99]);
+assert.equal(sample(gun,{phase:2},boss).events.length,1);
+assert.equal(sample(gun,{phase:3},boss).total,null);
+assert.deepEqual(sample(gun,{phase:'auto'},boss).events.map(e=>e.time),[3,8]);
+assert.deepEqual(sample(gun,{phase:'auto'},{...boss,weapons:[5],phases:phases.slice(0,1)}).events.map(e=>e.time),[1,7]);
+close(sample(gun,{}, {...actor,weapons:[5,5]}).total,2*baseline.total);
+console.log('Incoming damage, timed phases, burst truncation, contact, ammo, AA, fire and aircraft checks passed.');

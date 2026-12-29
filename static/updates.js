@@ -2,6 +2,7 @@
 (function(root){
  'use strict';
  const titles={
+  enemies:['更新敌方资料','Update enemies','敵データの更新'],
   updates:['更新中心','Update center','更新センター'],
   events:['只更新活动','Events only','イベントのみ更新'],
   ships:['更新舰船','Update ships','艦船を更新'],

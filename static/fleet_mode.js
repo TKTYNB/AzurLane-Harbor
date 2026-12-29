@@ -94,7 +94,10 @@
   return equipped.slice(offset(),offset()+6);
  }
  function damage(next){
-  return {slots:clone(next),groupSlots:clone(all(next)),offset:offset()};
+  const p=plan(),m=root.CampaignView?.stage(p);
+  const level=m&&(p.team===1||p.solo?m.bossLevel:m.mobLevel);
+  return {slots:clone(next),groupSlots:clone(all(next)),offset:offset(),
+   crossMode:p.mode==='siren'?'world':'event',battle:p.battle||1,enemyLevel:level||125};
  }
  function stage(p){
   if(root.CampaignView?.enabled(p))return root.CampaignView.stage(p);

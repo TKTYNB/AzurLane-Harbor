@@ -1,4 +1,17 @@
 .cpSummary,.cpSaved{display:grid;gap:8px;min-width:0}
+.cpRating{padding:10px 13px;background:var(--soft);border:1px solid var(--line);border-radius:9px;font-size:13px;line-height:1.6}
+.cpRating summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.cpRating summary span{display:inline-block;margin-right:16px;color:var(--text);font-weight:500}
+.cpRating summary b{color:var(--ok)}
+.cpRating summary em{font-style:normal;padding-left:6px}
+.cpRating summary em,.cpGap strong{color:var(--warn)}
+.cpRating p{color:var(--sub);font-size:13px;margin:10px 0 0}
+.cpScores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px;margin-top:10px}
+.cpMetric{display:grid;grid-template-columns:minmax(0,1fr) auto 4em;gap:4px 6px;align-items:baseline;padding-top:7px;font-variant-numeric:tabular-nums}
+.cpMetric small{color:var(--sub);text-align:right;font-size:12px}
+.cpTrack{grid-column:1/-1;background:var(--line);border-radius:3px;height:4px}
+.cpTrack i{display:block;background:var(--primary);height:100%;border-radius:inherit}
+.cpGap i{background:var(--warn)}
 .cpHead,.cpSupport,.cpSubSummary,.cpSubNote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-width:0}
 .cpHead,.cpSupport,.cpSubNote,.cpSaved>.line{font-size:13px;color:var(--sub)}
 .cpHead>b,.cpSupport>b,.cpSaved>.line>b{font-size:14px;color:var(--text)}

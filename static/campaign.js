@@ -156,7 +156,8 @@
    const t=typeOf(s),tags=root.Engine?.roles?.(s.group)||[];
    result.count++;
    if(value(s.level))result.levels.push(s.level);
-   if(tags.includes('sustain'))result.healers++;
+   const healing=root.Squad?.healing?.(s,r,slot,copies?.[r])??tags.includes('sustain');
+   if(healing)result.healers++;
    if(r===3)result.lead=tags.includes('frontTank')||[3,18].includes(t);
    if(r>=3&&aaSpecialist(s,tags))result.aaTag=true;
    if(r<3&&artillery(t))result.guns++;

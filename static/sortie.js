@@ -155,7 +155,9 @@
      subs.unavailable=!stage.submarines;
    }
    const groupSlots=stage?root.CampaignView.withSubs(source,lists.flat()):lists.flat();
-   return {teams:recommend(lists,groupSlots),subs,groupSlots,checked:new Set()};
+   const world=parent?.view==='siren'||source?.mode==='siren';
+   return {teams:recommend(lists,groupSlots),subs,groupSlots,checked:new Set(),
+     crossMode:world?'world':'event',battle:source?.battle||parent?.battle||1};
  }
  function render(d){
    const check=k=>`<label class="soCheck"><input type="checkbox" data-check="${k}" ${d.checked.has(String(k))?'checked':''}>${tr('我已核对','Checked','確認済み')}</label>`;
@@ -183,7 +185,8 @@
  function act(d,k,v){
    if(k==='dps'){
      const t=d.teams[+v];
-     push('damage',{slots:clone(t.list),pair:t.ids.slice(),groupSlots:d.groupSlots,offset:+v*6,duration:60,armor:'medium',enemyLevel:125});
+     push('damage',{slots:clone(t.list),pair:t.ids.slice(),groupSlots:d.groupSlots,offset:+v*6,
+       crossMode:d.crossMode,battle:d.battle,duration:60,armor:'medium',enemyLevel:125});
    }
    if(k==='organize'){closeAll();navigate('cats')}
    if(k==='learn'){CatGuide.choose(v);renderPage()}

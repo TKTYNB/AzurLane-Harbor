@@ -58,6 +58,9 @@ python -B server.py --serve
 | `static/index.html`、`static/ui.js`、`static/strings.js`、`static/style.css` | 脚本顺序、会话与页面状态、弹窗、翻译、主题 | 服务白名单、三语显示、明暗主题及窄屏 |
 | `static/engine.js`、`combat.js`、`planner.js`、`event_teams.js`、`fleet_mode.js` | 舰船候选、装具分配、输出估算、推荐及方案保存 | 同队限制、跨队库存、方案导入与撤销 |
 | `static/campaign.js`、`static/campaign_view.js` | 章节威胁与推荐加分、关卡选择、支援和潜艇显示 | [主线数据](../data/CAMPAIGN.md)、[策略](../data/CAMPAIGN_STRATEGY.md)、[配装](../data/CAMPAIGN_GEAR.md) |
+| `enemy_cache.py`、`data/build_enemies.py`、`data/build_enemy_weapons.py` | 按关卡解析敌舰、武器和波次，按区服与版本缓存 | [敌舰样本](../data/ENEMIES.md)、[武器资料](../data/ENEMY_WEAPONS.md)、`enemy_cache_test.py` |
+| `static/campaign_run.js`、`static/incoming.js`、`static/heals.js` | 准备出战顺序和环境，生成双方射击、受击与治疗事件 | [伤害归因](../data/CONTRIBUTION.md)、敌人阶段、波次与目标面板 |
+| `trials.py`、`BattleTrials.cs` | 在本机按固定种子运行多场随机推演 | [输入输出与假设](../data/TRIALS.md)、`tools/test_trials.py`、安装包内置程序 |
 | `pilot_bridge.py`、`static/pilot*.js` | 可选的外部配置读取、差异预览及确认写入 | [AzurPilot 联动](../data/AZURPILOT.md)、并发冲突和白名单 |
 | `tools/`、根目录 `*_test.*`、`data/test_*` | 维护命令、独立测试、资料验证 | 新增测试是否被检查入口收录 |
 
@@ -82,6 +85,37 @@ python -B server.py --serve
 | 限时建造 | `banners` | `build_banners.py` 单独刷新本服 `banners.json` |
 
 第一次生成需要可访问公开的 GitHub API、原始配置、相关 Wiki 等来源。部分构建器可复用本服旧索引，空目录没有这层回退。关卡信息取自对应服的公开配置，攻略权重、装备白名单和手工标注的技能需要另外维护。更多细节见[更新中心](../data/UPDATES.md)。
+
+### 主线敌方资料按关卡单独更新
+
+敌方缓存与常规 `update_static.OUTPUTS` 分开管理。以日服普通 15-4 为例，先确认 `data/campaign.json` 中存在关卡 1504，再在界面更新这关的敌方资料。前端通过带会话校验的 `GET /api/enemies/1504` 读取，通过 `POST /api/enemies/1504` 发起后台构建。缺少缓存或版本不符时读取接口返回空对象。国服、国际服使用各自的 `data/regions/<区服>/`。
+
+1. `enemy_cache.campaign()` 从该服主线表读取 40 位提交号，先校验区服和关卡编号。主线表切换到新提交后，原缓存需要按需重建。
+2. `refresh()` 只将 `enemy_cache.SCRIPTS` 中的构建器复制到临时目录。新增 Python 导入时记得补齐这张清单。子进程使用固定提交号，从 `build/enemy-samples/<区服>/<提交号>/` 复用公开 Lua 文本，缺失时才下载。更改构建规则后需要重新生成对应关卡。
+3. 构建器输出临时的 `data/enemies.json`。服务校验结果、原文件状态和主线提交号后才替换正式的 `enemies_1504.json`。直接运行构建器写出的 `enemies.json` 可用于离线审阅，服务读取的是分关文件。失败时保留先前的分关文件，若版本已过期则不会继续展示。
+
+以下测试在临时目录构造三服样本，经过实际构建子进程，检查跨服隔离、临时依赖、错误保留与并发修改。无需联网或生成正式关卡数据。
+
+```powershell
+python -B data/test_enemies.py
+python -B data/test_enemy_weapons.py
+python -B enemy_cache_test.py
+```
+
+### 运行和修改 C# 推演
+
+Windows 源码版首次推演由 `trials.py` 调用 `%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`，引用 `System.Web.Extensions.dll`。源码哈希前 16 位决定 `build/trials/<哈希>/BattleTrials.exe` 的路径，修改源码后下次调用会重新编译。安装版直接使用 `runtime/BattleTrials.exe`，修改 C# 后要重新打包。不要把编译产物手动放进源码树的 `runtime/`，它会优先于源码版本被调用。
+
+前端只向本机 `POST /api/trials` 发送本场所需数值。Python 使用标准输入输出传递 JSON，不把推演请求保存成文件。修改 [事件结构](../data/TRIALS.md) 时，同时检查前端、C# 字段和异常值处理。固定种子对比时排除耗时字段。模型测试只能核对实现和假设，不能代替游戏内实战验证。
+
+```powershell
+python -B tools/test_trials.py
+node campaign_run_test.js
+node incoming_test.js
+node heals_test.js
+```
+
+首条命令将 C# 源码编译到临时目录，检查连续作战、治疗、胜负边界、固定种子和一万次合成单场耗时。非 Windows 环境会跳过该组。若服务返回 `busy`，先等待正在运行的推演。若返回 `engine`，检查编译器、运行时、可写目录和子进程是否超时。推演测试与同步账号互相独立。
 
 ## 修改一条主线策略
 

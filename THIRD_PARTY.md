@@ -11,9 +11,11 @@ Harbor 是《碧蓝航线 / アズールレーン / Azur Lane》的非官方社�
 | [static/icons.js](static/icons.js) | 将 [Lucide](https://github.com/lucide-icons/lucide) 的部分 SVG 图标路径内嵌为本地字形。文件也含独立的 `Paw` 路径。 | Lucide Icons and Contributors，ISC。Lucide 列出的 [Feather](https://github.com/feathericons/feather) 衍生图标另适用 Cole Bemis 的 MIT 条款。见 [Lucide 原始 LICENSE](https://github.com/lucide-icons/lucide/blob/2be8263e72a5ec3b8ca07b4b64ed5385a5a545b5/LICENSE) 与 [Feather LICENSE](https://github.com/feathericons/feather/blob/3dc050d97405062eba78aa57115c0a15c63abdaa/LICENSE)。分发图标时请保留完整的 [static/lucide-license.txt](static/lucide-license.txt)，包括两套版权、许可及免责文字。 |
 | [static/logo.svg](static/logo.svg)、[日景](static/harbor-day.png)、[夜景](static/harbor-night.png) | 项目自制帆船标识，日夜港湾背景由 OpenAI 图像生成工具创作。见[图源说明](data/SOURCES.md)。 | 项目随附的界面资源。游戏舰船立绘、头像和游戏内装备图标另见下文。 |
 
-Harbor 的 Python 程序和构建脚本使用标准库及仓库内模块。网页直接运行本地 JavaScript 与 CSS。图标已内嵌，前端无须从 CDN 加载 Lucide 程序。
+Harbor 的 Python 程序和构建脚本使用标准库及仓库内模块。网页直接运行本地 JavaScript 与 CSS。图标已内嵌，前端无须从 CDN 加载 Lucide 程序。[主线随机推演引擎](BattleTrials.cs)和[本机调用程序](trials.py)由 Harbor 编写，按项目的 GPL-3.0-only 发布。系统提供的 .NET Framework 见下文。
 
 ## Windows x64 安装版
+
+从 v3.3.0 起，安装包包含由上述 C# 源码编译的 `runtime/BattleTrials.exe`。可从同版本 Git 标签取得对应源码，构建入口见 [tools/windows_setup.py](tools/windows_setup.py)。安装包不附带 .NET Framework、其程序集或 C# 编译器。
 
 MSI 另附 Python Software Foundation 发布的 [CPython 3.14.11](https://www.python.org/downloads/release/python-31411/) [Windows amd64 嵌入式发行包](https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip)，安装至 `runtime/`。Harbor 仅在 `runtime/python314._pth` 末尾添加一行 `..`，让解释器能加载上一级目录的项目模块。解释器、标准库和随包动态库均沿用原版。
 
@@ -43,6 +45,13 @@ SQLite 核心的公有领域声明见 [SQLite 官方说明](https://sqlite.org/c
 | [碧蓝海事局 BWiki](https://wiki.biligame.com/blhx/)及各条目贡献者 | 从[舰娘数据](https://wiki.biligame.com/blhx/模块:舰娘数据)、[装备数据](https://wiki.biligame.com/blhx/模块:装备数据)和[装备研发](https://wiki.biligame.com/blhx/装备研发)匹配页面、T 级与图标地址。查看装备详情时，本地服务按需查询原条目并整理获取途径。 | [站点声明](https://wiki.biligame.com/blhx/碧蓝航线WIKI免责声明)列明 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 并提示个别文章有单独限制。使用受该协议覆盖的内容时需保留署名与来源、注明改动、按相同方式共享。图片、游戏素材及另有署名的内容需单独核对。 |
 | [日服攻略 Wiki](https://azurlane.wikiru.jp/)及页面贡献者 | `data/build_sources.py` 等读取[建造时间](https://azurlane.wikiru.jp/?建造時間早見表)、[掉落](https://azurlane.wikiru.jp/?ドロップ一覧)、[活动](https://azurlane.wikiru.jp/?イベント一覧)与单舰入手信息，整理为检索字段及来源链接。 | 未确认允许批量转载的统一许可。原条目及个别补充记录见[来源说明](data/SOURCES.md)。 |
 
+### 主线推演与伤害计算的资料来源
+
+v3.3.0 沿用上表的 AzurLaneTools/AzurLaneLuaScripts，按本服关卡表的修订号读取敌方资料。以下日服链接固定到一个可复查的版本。上游游戏脚本与生成的敌舰表不随源码或安装包分发。上表所列的授权限制同样适用。
+
+- [敌舰样本](data/ENEMIES.md)从[关卡表](https://github.com/AzurLaneTools/AzurLaneLuaScripts/blob/4c8c51441c94b1676c8ac949d566422a00fad0ef/JP/sharecfgdata/chapter_template.lua)追到[战斗脚本](https://github.com/AzurLaneTools/AzurLaneLuaScripts/blob/4c8c51441c94b1676c8ac949d566422a00fad0ef/JP/gamecfg/dungeon/154015.lua)，结合敌舰属性提取波次与标记目标。[敌方武器资料](data/ENEMY_WEAPONS.md)还使用武器、弹幕、弹体和飞机配置。首次载入本关时联网获取，按版本缓存在本机。
+- [武器 DPS](data/COMBAT.md)、[rDPS 与时间轴](data/CONTRIBUTION.md)、[承伤与治疗](data/INCOMING.md)依据[战斗公式](https://github.com/AzurLaneTools/AzurLaneLuaScripts/blob/4c8c51441c94b1676c8ac949d566422a00fad0ef/JP/mod/battle/data/battleformulas.lua)、[战斗属性](https://github.com/AzurLaneTools/AzurLaneLuaScripts/blob/4c8c51441c94b1676c8ac949d566422a00fad0ef/JP/mod/battle/data/battleattr.lua)及逐项列出的技能、增益配置。Harbor 自行设定[整队权重](data/SQUAD.md)、辅助增伤的分摊方式和[随机推演](data/TRIALS.md)中的走位、接触与目标选择假设。
+
 ## 浏览器按需加载的远程图片
 
 下列资源在需要显示时由浏览器请求。`data/build_catalog.py` 还会查阅公开图片目录。源码保留 URL 和必要的文件名映射，未打包下列图片。远程请求会让对应站点接收到请求地址、IP 等常规网络信息。
@@ -64,6 +73,7 @@ SQLite 核心的公有领域声明见 [SQLite 官方说明](https://sqlite.org/c
 | --- | --- |
 | [Python / CPython](https://github.com/python/cpython) | 本地服务、构建与部分测试使用 Python。解释器及标准库见 [Python 许可说明](https://docs.python.org/3/license.html) 与 [CPython LICENSE](https://github.com/python/cpython/blob/main/LICENSE)，其中包含 PSF 以及部分组件的独立条款。 |
 | [Node.js](https://github.com/nodejs/node) | 用于本地 JavaScript 测试。Node.js 自身采用 MIT 条款，所含组件的各自声明见[原始 LICENSE](https://github.com/nodejs/node/blob/main/LICENSE)。 |
+| [Microsoft .NET Framework](https://learn.microsoft.com/en-us/dotnet/framework/install/) | 主线随机推演调用 Windows 本机的 .NET Framework，包括 `System.Web.Extensions.dll` 的 [JavaScriptSerializer](https://learn.microsoft.com/en-us/dotnet/api/system.web.script.serialization.javascriptserializer?view=netframework-4.8)。源码版首次推演和 MSI 构建时使用本机 `csc.exe`。运行时与编译器适用所安装产品的 Microsoft 许可条款，可在[微软许可条款页](https://www.microsoft.com/en-us/useterms)按产品查询。 |
 | [Git](https://git-scm.com/) 和 [WiX Toolset 3.14.1](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm) | `tools/windows_setup.py` 从 Git 索引导出文件，用 `candle.exe` 和 `light.exe` 生成标准 MSI。Git 见 [COPYING](https://github.com/git/git/blob/master/COPYING)，WiX 3.14.1 见 [MS-RL 原文](https://github.com/wixtoolset/wix3/blob/wix3141rtm/LICENSE.TXT)。安装包不内嵌 Burn、WiX 扩展、WiX 构建工具或 Git。 |
 | [Google Chrome](https://www.google.com/chrome/) 与 [Microsoft Edge](https://www.microsoft.com/edge) | 桌面入口借助本机浏览器打开本地界面。浏览器及系统字体由现有安装提供，适用对应产品条款。 |
 | [网易 MuMu 模拟器](https://www.mumuplayer.com/) 与 [Android Debug Bridge](https://developer.android.com/tools/adb) | 同步时调用本机安装提供的管理器、`adb.exe` 和配套虚拟机管理工具。见[开发者手册](https://www.mumuplayer.com/help/win/developers-essentials-manual.html)与[实例识别说明](data/MUMU.md)。AOSP 的 [ADB NOTICE](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/NOTICE) 列有 Apache-2.0。MuMu 所附具体版本及其他管理工具的再分发许可未确认。 |

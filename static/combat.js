@@ -114,7 +114,7 @@
     };
   }
 
-  function ship(data, catalog, index, s, allocation, armor, enemyLevel, includeSecondaries, settings, position) {
+  function ship(data, catalog, index, s, allocation, armor, enemyLevel, includeSecondaries, settings, position, modifiers) {
     if (!s.id) return empty('ship');
     const src = index.get(+s.id);
     if (!src || +src.group !== +s.group || src.npc) return empty('ship');
@@ -153,7 +153,7 @@
       } else incomplete = true;
     }
     if (s.sp && (!augment || augment.status === 'missing')) incomplete = true;
-    const cats = settings.cats?.status === 'match'
+    const cats = modifiers?.cats !== false && settings.cats?.status === 'match'
       ? root.HarborCats.bonus(settings.cats, catalog.ships[src.group].nation, hull.type)
       : null;
     const model = panel(data, src, hull, bonuses, cats);
@@ -161,10 +161,18 @@
     const {stats,mounts,eff,preload} = model;
     const levelDelta = src.level - enemyLevel + settings.safe;
     const levelFactor = 1 + clamp(levelDelta, -25, 25)*.02;
+    // In the attribution view a coalition explicitly owns every buff, including
+    // skill 1034. In the standard weapon estimate keep the original aura.
+    if (modifiers) {
+      for (const key of ['fp','trp','avi','rld','hit']) stats[key] *= 1 + (modifiers[key] || 0)/100;
+    }
+    stats.hit *= 1 + settings.mapHit / 100;
     const chance = rates(stats, levelDelta, settings);
-    const aura = position >= 3 ? settings.reloadAura : 0;
+    const aura = !modifiers && position >= 3 ? settings.reloadAura : 0;
     if (aura) stats.rld *= 1 + aura;
-    const openingAir = src.skills?.some(skill => skill.id === 15670 && skill.level > 0);
+    const perseus = src.skills?.find(skill=>skill.id===13410)?.level||0;
+    const openingAir = perseus ? (perseus>=5?2:1) :
+      Number(!!src.skills?.some(skill=>skill.id===15670&&skill.level>0));
     const divisor = 6 * Math.sqrt(3.14 * (100 + stats.rld));
     const planeSlots = hull.planeSlots || [];
     let flightCycle = null;
@@ -181,7 +189,7 @@
       }
       if (count) {
         const baseCycle = 2.2 * weighted / (count * divisor);
-        flightCycle = baseCycle * (activeGear.has(680) ? .96 : 1);
+        flightCycle = baseCycle * (activeGear.has(680) ? .96 : 1) * (perseus?1.9:1);
       }
     }
     const weapons = gear.map(({slot,id,level,kind,reason,equip}) => {
@@ -199,11 +207,11 @@
       const cycle = reload + (kind === 'gun' ? settings.delay : 0);
       const mainGun = kind === 'gun' && slot === 0;
       const critBonus = !settings.ideal && mainGun && activeGear.has(620) ? .08 : 0;
-      const crit = clamp(chance.crit + critBonus, 0, 1);
+      const crit = settings.ideal ? 0 : clamp(chance.crit + critBonus + (modifiers?.rate || 0)/100, 0, 1);
       let critDamageBonus = 0;
       if (mainGun && activeGear.has(600)) critDamageBonus = .25;
       else if (mainGun && activeGear.has(580)) critDamageBonus = .15;
-      const critScale = 1.5 + critDamageBonus;
+      const critScale = 1.5 + critDamageBonus + (modifiers?.crit || 0)/100;
       const aa = kind === 'air' && !settings.ideal ? 150 / (150 + settings.aa) : 1;
       const contact = settings.ideal ? 1 : settings[kind] / 100;
 
@@ -212,7 +220,9 @@
         const power = base * corrected / 100 * (1 + attr * ratio / 10000) * efficiency;
         const armorFactor = part[4 + armor];
         const multiplier = aa * armorFactor * levelFactor *
-          (1 - settings.defense / 100) * (1 + settings.exposure / 100);
+          (1 - settings.defense / 100) * (1 + ((modifiers?.damage || 0)+settings.ammoBuff)/100) *
+          (kind==='air' ? 1 + settings.airControl / 100 : 1) *
+          (1 + settings.exposure / 100 + (modifiers?.radarExposure || 0));
         const result = projectile(power, multiplier, crit, critScale, 1 + settings.amp / 100);
         return {...result,armor:armorFactor,count:count*n,base,ratio,corrected};
       });
@@ -220,17 +230,18 @@
       const damage = salvo * chance.hit * contact;
       if (!(cycle>0) || !finite(damage) || !finite(cycle)) return skip('data');
 
-      const charges = kind === 'air' ? Number(!!openingAir) : preload[slot] || 0;
+      const charges = kind === 'air' ? openingAir : preload[slot] || 0;
       const fastOpening = mainGun && hull.waves && activeGear.has(1260) && !charges;
-      const first = fastOpening ? cycle - .15 * reload : cycle;
+      const firstAirReduction = kind==='air' && !charges ? modifiers?.firstAir || 0 : 0;
+      const first = fastOpening ? cycle - .15 * reload : cycle * (1-firstAirReduction);
       const launches = settings.duration
         ? charges + Math.max(0, 1 + floor((settings.duration - first) / cycle))
         : null;
-      return {...row,damage,cycle,first,charges,launches,crit,critScale,aa,contact,parts,
+      return {...row,damage,cycle,first,charges,launches,hit:chance.hit,crit,critScale,aa,contact,parts,
         dps:settings.duration ? damage * launches / settings.duration : damage / cycle};
     });
     const included = weapons.filter(w=>finite(w.dps));
-    return {level:src.level,stats,weapons,levelFactor,chance,cats,aura,incomplete,
+    return {level:src.level,stats,mounts,weapons,levelFactor,chance,cats,aura,incomplete,
             dps:included.length ? included.reduce((n,w)=>n+w.dps,0) : null,
             reason:included.length ? null : weapons[0]?.reason || 'empty'};
   }
@@ -245,6 +256,9 @@
       finite(options[key]) ? clamp(options[key], min, max) : fallback;
     const settings = {
       ideal:options.ideal === true,
+      ammoBuff:numeric('ammoBuff',0,10,-50),
+      airControl:numeric('airControl',0,20,-20),
+      mapHit:numeric('mapHit',0,10,-8),
       evasion:numeric('evasion', 50, 9999),
       luck:numeric('luck', 0, 999, -999),
       aa:numeric('aa', 150, 9999),
@@ -266,9 +280,9 @@
       const skill = match.skills?.find(k => k.id === 1034);
       return reloadByLevel[skill?.level] || 0;
     }));
-    return (s,i,copies) => {
+    return (s,i,copies,modifiers) => {
       if (!s) return null;
-      try { return ship(combatData,cat,byId,s,copies,armor,enemyLevel,options?.includeSecondaries===true,settings,i); }
+      try { return ship(combatData,cat,byId,s,copies,armor,enemyLevel,options?.includeSecondaries===true,settings,i,modifiers); }
       catch { return empty('data'); }
     };
   }

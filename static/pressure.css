@@ -1,0 +1,31 @@
+/* The selected ship is a separate full-window scenario, not the fleet aggregate. */
+.pr-panel{margin:16px 0 4px;border-top:1px solid var(--line);padding-top:14px;min-width:0}
+.pr-panel h3{margin:0 0 10px}
+.pr-select,.pr-metrics,.pr-stats{display:flex;gap:8px;flex-wrap:wrap}
+.pr-select label{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 120px;color:var(--sub);font-size:12px}
+.pr-select label:first-child{flex-grow:2;flex-basis:185px}
+.pr-select select{font-size:13px;color:var(--text);height:34px;max-width:100%;text-overflow:ellipsis}
+.pr-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;background:var(--soft);padding:10px 14px;border-radius:8px}
+.pr-metrics div{font-size:13px;color:var(--sub);overflow-wrap:anywhere}
+.pr-metrics strong{display:block;font-size:19px;font-weight:650;color:var(--text)}
+.pr-metrics div:first-child strong,.pr-panel summary{color:var(--primary)}
+.pr-metrics small{font-size:12px}
+.pr-panel p{margin:8px 0;color:var(--sub);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.pr-panel .pr-warn{color:var(--warn)}
+.pr-panel summary{cursor:pointer;font-weight:600;font-size:13px}
+.pr-stats{gap:4px 14px;align-items:baseline;font-size:13px;color:var(--sub);margin:8px 0}
+.pr-stats b{color:var(--text)}
+.pr-table{overflow:auto}
+.pr-table table{width:100%;border-collapse:collapse;font-size:13px}
+.pr-table :is(th,td){text-align:right;vertical-align:top;padding:8px 5px;border-top:1px solid var(--line);white-space:nowrap}
+.pr-table th{font-weight:550}
+.pr-table th:first-child{text-align:left;width:45%;white-space:normal}
+.pr-table thead,.pr-table small{color:var(--sub)}
+.pr-table small{display:block;font-weight:400;overflow-wrap:anywhere}
+.pr-table td:last-child{color:var(--primary);font-weight:600}
+@media(max-width:580px){
+ .pr-select label:first-child{flex-basis:100%}
+ .pr-metrics{padding:8px}
+ .pr-metrics strong{font-size:16px}
+ .pr-table table{font-size:12px;min-width:410px}
+}

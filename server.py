@@ -26,7 +26,7 @@ files['/api/sources']=ROOT/'data/sources.json'
 files['/api/research']=ACCOUNT/'research.json'
 for name in ('combat','fuel','economy','gear_lab','cats','construction','banners','event_rules','campaign'):
     files['/api/'+name]=ROOT/'data'/(name+'.json')
-VERSION='3.2.0'
+VERSION='3.3.0'
 last_request=time.monotonic()
 @functools.lru_cache(maxsize=128)
 def acquisition(category,key,mtime,region='JP'):
@@ -53,6 +53,9 @@ def run_task(kind, target=None, region='JP'):
             result = sync(progress, target)
             if isinstance(result, dict):
                 state.update(profile=result['profile'], region=result['region'])
+        elif kind=='enemies':
+            from enemy_cache import refresh
+            refresh(region, target, progress)
         elif kind in ('events','ships','equipment'):
             from update_static import run
             run(progress, scope=kind, region=region)
@@ -120,6 +123,11 @@ class API(BaseHTTPRequestHandler):
             if self.headers.get('X-Harbor')!=TOKEN:return self.reply({},403)
             try:return self.reply(acquisition(*match.groups(),(public / 'catalog.json').stat().st_mtime,region))
             except Exception:return self.reply({},502)
+        if match:=re.fullmatch(r'/api/enemies/([1-9][0-9]{2,4})',p):
+            if self.headers.get('X-Harbor')!=TOKEN:return self.reply({},403)
+            from enemy_cache import read_stage
+            try:return self.reply(read_stage(region,int(match[1])))
+            except (OSError,TypeError,KeyError,ValueError):return self.reply({})
         if p in files:
             name = files[p].name
             folder = public
@@ -134,7 +142,11 @@ class API(BaseHTTPRequestHandler):
         name=p[1:] or 'index.html'
         if name in ('index.html','icons.js','engine.js','ui.js','strings.js','style.css','logo.svg','lucide-license.txt','sources.html',
                     'port.js','port.css','research.js','research.css','harbor-day.png','harbor-night.png',
+                    'art_viewer.js','art_viewer.css',
                     'combat.js','damage.js','damage.css','fuel.js','planner.js','planner.css',
+                    'contribution.js','battle_view.js','battle_view.css','squad.js',
+                    'campaign_run.js','campaign_run_view.js','campaign_run.css','incoming.js',
+                    'pressure.js','pressure.css','heals.js',
                     'farming.js','farming.css','construction.js','construction.css','gear_lab.js','gear_lab.css','cats.js','cats.css','siren.js','siren.css',
                     'factions.js','dorm.js','dorm_view.js','dorm.css','sync_guide.js','sync_guide.css',
                     'event_teams.js','event_teams.css','crossfleet.js','crossfleet.css','fleet_prefs.js','fleet_prefs.css',
@@ -147,12 +159,15 @@ class API(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.headers.get('Host')!=HOST or self.headers.get('Origin')!=URL or self.headers.get('X-Harbor')!=TOKEN:return self.reply({},403)
         if os.getenv('HARBOR_TEST'):return self.reply({},403)
-        if self.path not in ('/api/sync','/api/update','/api/banners','/api/events','/api/ships','/api/equipment','/api/profiles','/api/pilot'):return self.reply({},404)
+        if self.path=='/api/trials':
+            return self.trials()
+        enemy=re.fullmatch(r'/api/enemies/([1-9][0-9]{2,4})',self.path)
+        if not enemy and self.path not in ('/api/sync','/api/update','/api/banners','/api/events','/api/ships','/api/equipment','/api/profiles','/api/pilot'):return self.reply({},404)
         try:
             _, region, _ = profiles.context(self.headers.get('X-Harbor-Profile'))
         except (OSError, ValueError):
             return self.reply({},404)
-        target=self.headers.get('X-Harbor-Instance')
+        target=int(enemy[1]) if enemy else self.headers.get('X-Harbor-Instance')
         if self.path=='/api/sync' and not re.fullmatch('[0-9a-f]{32}',target or ''):
             return self.reply({},400)
         if self.path == '/api/pilot':
@@ -161,10 +176,20 @@ class API(BaseHTTPRequestHandler):
             return self.rename_profile()
         with mutex:
             if state['running']:return self.reply(state.copy(),409)
-            kind=self.path.split('/')[-1]
+            kind='enemies' if enemy else self.path.split('/')[-1]
             state.update(kind=kind,profile=None,region=region,running=True,ok=None,message='',since=int(time.time()))
             threading.Thread(target=run_task,args=(kind,target,region),daemon=False).start()
         self.reply(state.copy())
+
+    def trials(self):
+        import trials
+        try:
+            size=int(self.headers.get('Content-Length','0'))
+            if not 0 < size <= trials.LIMIT or self.headers.get_content_type()!='application/json':
+                return self.reply({},400)
+            return self.reply(trials.simulate(self.rfile.read(size)))
+        except (OSError,ValueError,RuntimeError,subprocess.TimeoutExpired):
+            return self.reply({'error':'engine'},503)
 
     def update_pilot(self,region):
         try:

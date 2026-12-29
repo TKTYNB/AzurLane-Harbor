@@ -1,0 +1,66 @@
+/* Keep all gestures inside the image. Dialog controls stay reachable at every zoom. */
+dialog.art[open]{
+ width:min(1480px,96vw);
+ height:94dvh;
+ max-height:94dvh;
+ overflow:hidden;
+ display:grid;
+ grid-template-rows:auto minmax(0,1fr);
+}
+dialog.art .dialogHead{padding-block:8px}
+dialog.art h2{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+dialog.art .body{padding:0;min-height:0;min-width:0}
+.avPanel{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.art .fullart{
+ height:100%;
+ min-height:0;
+ overflow:clip;
+ touch-action:none;
+ user-select:none;
+ color:var(--sub);
+}
+.art .fullart:focus-visible{outline-offset:-2px}
+.art .fullart.avReady{cursor:zoom-in}
+.art .fullart.avZoomed{cursor:grab}
+.art .fullart.avDragging.avZoomed{cursor:grabbing}
+.art .fullart .artimg{inset:0;max-height:none;padding:0;pointer-events:none}
+.art .fullart:not(.avReady) .artimg,.art .fullart .img-error,.art .fullart>svg{display:none}
+.avFallback{position:absolute;bottom:10px;padding:3px 8px;background:var(--surface);border-radius:5px;font-size:12px;pointer-events:none}
+.avBar,.avControls,.avLinks{display:flex;align-items:center}
+.avBar{
+ justify-content:space-between;
+ gap:16px;
+ padding:10px 16px;
+ border-top:1px solid var(--line);
+}
+.avControls{gap:5px}
+.avControls output{min-width:5ch;text-align:center;font-weight:600}
+.avControls input[type=range]{
+ width:clamp(100px,12vw,180px);
+ margin:0 2px;
+ border:0;
+ padding:0;
+ cursor:pointer;
+ accent-color:var(--primary);
+}
+.avControls input:disabled{cursor:default}
+.avLinks{gap:8px}
+#avHelp{color:var(--sub);font-size:12px;text-align:center;text-wrap:balance}
+@media(max-width:860px){
+ .avBar{gap:8px;padding:8px 10px;flex-wrap:wrap}
+ #avHelp{flex-basis:100%;order:3}
+ .avControls{flex:1}
+ .avControls input[type=range]{width:50px;flex:1}
+ .avLinks .btn,.avLinks button{padding-inline:9px}
+}
+@media(max-width:510px){
+ .avBar{justify-content:center}
+ .avControls{flex-basis:100%}
+ #avHelp{order:0;flex:1;text-align:start}
+ .avLinks svg{display:none}
+}
+@media(max-height:490px){
+ dialog.art[open]{height:98dvh;max-height:98dvh}
+ dialog.art .dialogHead,.avBar{padding-block:3px}
+ #avHelp{display:none}
+}

@@ -33,6 +33,16 @@ QUICK = {
     ),
     'data/test_event_rules.py': ('EventRulesTest.test_windows', 'EventRulesTest.test_limits'),
     'banner_test.js': (),
+    'art_viewer_test.js': (),
+    'battle_view_test.js': (),
+    'squad_test.js': (),
+    'incoming_test.js': (),
+    'heals_test.js': (),
+    'incoming_test.py': (),
+    'data/test_enemy_weapons.py': (),
+    'data/test_enemies.py': (),
+    'campaign_run_test.js': (),
+    'enemy_cache_test.py': (),
     'dorm_test.js': (),
     'faction_planner_test.js': (),
     'fleet_mode_test.js': (),
@@ -42,9 +52,13 @@ QUICK = {
     'updates_test.js': (),
 }
 
+if os.name == 'nt':
+    QUICK['tools/test_trials.py'] = ()
+
 # Only --local may inspect this directory. A packet replay separately requires
 # HARBOR_RESEARCH_SAMPLE, which is never populated by the runner.
 LOCAL = {
+    'campaign_local_test.js': ('dock', 'warehouse', 'extra'),
     'planner_test.js': ('dock', 'warehouse', 'research'),
     'research_test.py': ('dock', 'warehouse', 'research', 'extra'),
 }

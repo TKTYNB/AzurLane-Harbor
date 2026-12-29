@@ -1,0 +1,26 @@
+.crRun{border:0;min-width:0;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.crControls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+.crControls label,.crButtons label{display:grid;gap:4px;color:var(--sub);font-size:12px;min-width:0}
+.crControls :is(input,select,button),.crButtons select{font-size:14px;min-width:0;width:100%;min-height:36px;text-overflow:ellipsis}
+.crState,.crResult,.crButtons{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:14px 0}
+.crState,.crResult{border-radius:8px;padding:12px;background:var(--soft);font-size:13px}
+.crResult strong{color:var(--primary);font-size:20px}
+.crResult span{margin-left:auto;color:var(--sub)}
+.crAdvanced summary{color:var(--primary);font-weight:600;cursor:pointer;margin:12px 0}
+.crButtons{align-items:end}
+.crButtons>:first-child{margin-right:auto;align-self:center}
+.crNote{color:var(--sub);font-size:13px;line-height:1.6;margin:8px 0}
+.crTable{overflow:auto;border-top:1px solid var(--line)}
+.crTable table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+.crTable th,.crTable td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.crTable th{color:var(--sub);font-size:13px;font-weight:500}
+.crTable :first-child:is(th,td){text-align:left}
+.crTable button{font-size:14px;padding:4px 8px;min-height:28px;height:auto;border:0;background:transparent;color:var(--primary)}
+.crHere,.crTable tbody tr:hover{background:var(--tint)}
+.crTable [aria-pressed=true]{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.crWarn{color:var(--warn)}
+.crSky{display:grid;gap:4px;color:var(--sub);font-size:12px}
+.crSky b{display:flex;align-items:center;min-height:36px;font-size:15px;color:var(--primary)}
+.cpAir{display:flex;align-items:center;gap:4px 15px;flex-wrap:wrap;color:var(--sub);font-size:13px}
+.cpAir b{color:var(--text)}
+@media(max-width:740px){.crControls{grid-template-columns:repeat(2,minmax(0,1fr))}.crButtons b{width:100%}.crResult span{margin-left:0}}

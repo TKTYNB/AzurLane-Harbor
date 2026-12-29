@@ -48,7 +48,7 @@
     const input=(key,label,max=100,min=0,step=1)=>`<label>${label}<input type="number" value="${d[key]}" min="${min}" max="${max}" step="${step}" data-battle="${key}"></label>`;
     return `<div class="dmg-scenario"><div class="dmg-controls">
       <div class="dmg-options">${[false,true].map((v,i)=>`<button data-dmg="ideal:${i}" aria-pressed="${v===d.ideal}">${v?tr('全命中基准','All hits','全弾命中'):tr('期望伤害','Expected','期待値')}</button>`).join('')}</div>
-      <select data-battle="duration" aria-label="${tr('战斗时长','Duration','戦闘時間')}">${[0,30,60,90,120,180].map(t=>`<option value="${t}" ${d.duration===t?'selected':''}>${t?t+' s':tr('持续输出','Sustained','継続火力')}</option>`).join('')}</select></div>
+      <select data-battle="duration" aria-label="${tr('战斗时长','Duration','戦闘時間')}">${[0,30,60,90,120,180].filter(t=>t||d.analysis!=='simulation').map(t=>`<option value="${t}" ${d.duration===t?'selected':''}>${t?t+' s':tr('持续输出','Sustained','継続火力')}</option>`).join('')}</select></div>
       <div class="dmg-targetstats" ${d.ideal?'hidden':''}>${input('evasion',tr('敌机动','Enemy EVA','敵回避'),9999)}${input('aa',tr('敌防空','Enemy AA','敵対空'),9999)}${input('luck',tr('敌幸运','Enemy LCK','敵運'),999,-999)}</div></div>
       <p class="dmg-brief">${d.ideal?tr('直接命中，关闭暴击、闪避、航空抗性和接触损失。','No crit, evasion, AA or contact losses.','会心・回避・対空軽減・接触損失なし。'):tr('假想单体目标。命中判定与暴击按舰船属性计算，弹体接触率默认 100%。','Custom single target. Accuracy and crits use ship stats. Physical contact defaults to 100%.','仮想単体。命中と会心は艦の能力値から計算。物理接触は初期値100%。')}</p>
       <details class="dmg-tuning" ${d.tuning?'open':''}><summary>${tr('接触率、增减伤与开火间隔','Contact, damage modifiers and delays','接触率・ダメージ補正・射撃間隔')}</summary>
@@ -156,16 +156,25 @@
       return `<p class="dmg-empty">${tr('编队为空。请先选择舰船和装备。','Add ships and gear to the fleet first.','艦隊に艦船と装備を追加してください。')}</p>`;
     }
     if(typeof Combat==='undefined'||typeof Combat.estimate!=='function') return `<p class="dmg-empty">${why('data')}</p>`;
-    const proposed=Combat.estimate(source,opts);
-    const before=hasBase?Combat.estimate(d.baseline,{...opts,groupSlots:null}):null;
+    const analysis=d.analysis&&d.analysis!=='weapon';
+    const estimate=analysis?Contribution.estimate:Combat.estimate;
+    const proposed=estimate(source,opts);
+    // Both plans face the exact same target, duration and fight number.
+    const before=hasBase?estimate(d.baseline,{...opts,crossMode:d.baselineContext?.crossMode??d.crossMode,
+      groupSlots:d.baselineContext?.groupSlots??null,offset:d.baselineContext?.offset??0}):null;
     const baseline=before && d.dmgMode==='plan';
     const selected=baseline?before:proposed, fleet=baseline?d.baseline:source;
-    const peak=Math.max(0,...[...proposed.ships,...(before?.ships||[])].map(s=>s?.dps||0));
-    const partial=[proposed,before].some(r=>r&&(r.count<r.total||r.ships.some(x=>x&&(x.reason||x.incomplete))));
+    const cats=HarborCats.render(fleet,d.pair);
     const summary=before?`<div class="dmg-compare">${metric(before,'plan',d,true)}${metric(proposed,'preview',d,true)}${delta(proposed,before)}</div>`:
       metric(proposed,'plan',d,false);
+    if(analysis){
+      const context=baseline?d.baselineContext:d;
+      return cats+summary+BattleView.report(d,fleet,selected,context?.groupSlots);
+    }
+    const peak=Math.max(0,...[...proposed.ships,...(before?.ships||[])].map(s=>s?.dps||0));
+    const partial=[proposed,before].some(r=>r&&(r.count<r.total||r.ships.some(x=>x&&(x.reason||x.incomplete))));
     const legend=categories.map(k=>`<span><i class="dmg-${k}"></i>${named(k)}</span>`).join('');
-    return `${HarborCats.render(fleet,d.pair)}<div aria-live="polite">${summary}
+    return `${cats}<div aria-live="polite">${summary}
       ${d.duration?`<div class="dmg-time">${d.duration} s　${tr('预计总伤害','Total damage','合計ダメージ')} <b>${finite(selected.dps)?fmt(selected.dps*d.duration,0):'—'}</b>　${tr('按发射时点计整轮，含已核实预装填。','Counts full salvos at launch with known preloads.','発射時点で集計。確認済み初期装填を含みます。')}</div>`:''}
       ${d.includeSecondaries?`<div class="dmg-partial">${ic('Info',15)}${tr('假定主力副炮始终有近距目标，远距离战斗会高估输出。','Secondary guns assume a constant close-range target. Long-range damage will be overstated.','主力副砲が常に届く前提のため、長距離戦では火力を過大評価します。')}</div>`:''}
       ${partial?`<div class="dmg-partial">${ic('Info',15)}${tr('有舰船或装备未计入，仅汇总可计算部分。','Partial totals exclude ships or weapons without usable data.','一部の艦船・装備を除いた合計です。')}</div>`:''}</div>
@@ -180,8 +189,9 @@
     d.dmgMode??=Array.isArray(d.baseline)?'preview':'plan';
     d.dmgOpen??=-1;
     for(const [k,v] of Object.entries(defaults))d[k]??=v;
+    if(d.analysis==='simulation'&&!d.duration)d.duration=90;
     d.ideal??=false;d.pair??='auto';
-    return {head:named('head'),body:`<div class="dmg-wrap">${target(d)}${scenario(d)}
+    return {head:named('head'),body:`<div class="dmg-wrap">${BattleView.tabs(d)}${target(d)}${scenario(d)}
       <div id="dmgResult">${report(d)}</div>
       <div class="dmg-scope">
         <span>${tr('水面武器估算，未自动计入弹幕、持续伤害和多数技能。','Surface weapons only. Excludes barrages, DoTs and most skills.','水上への武器火力。弾幕・持続ダメージ・大部分のスキルは除外。')}</span>
@@ -198,14 +208,19 @@
     const redraw=(action)=>{
       const y=dialog.scrollTop;
       output.innerHTML=report(d);
+      BattleView.bind(output,d);
       dialog.scrollTop=y;
       if(action)panel.querySelector('[data-dmg="'+action+'"]')?.focus({preventScroll:true});
     };
+    BattleView.bind(output,d);
     const tuning=panel.querySelector('.dmg-tuning');
     tuning.ontoggle=()=>{d.tuning=tuning.open};
     panel.querySelectorAll('[data-battle]').forEach(input=>{
       const key=input.dataset.battle,commit=()=>{
-        if(input.value!==''&&input.validity.valid&&+input.value!==d[key]){d[key]=+input.value;redraw()}
+        if(input.value===''||!input.validity.valid||+input.value===d[key])return;
+        d[key]=+input.value;
+        if(key==='duration')delete d.cursor;
+        redraw();
       };
       input.addEventListener('input',commit);
       input.addEventListener('change',()=>{commit();input.value=String(d[key])});
@@ -237,9 +252,14 @@
         if(d.dmgInfo) panel.querySelector('#dmgDetails').scrollIntoView({block:'nearest'});
         return;
       }
+      if(action==='analysis'){
+        d.analysis=value;
+        d.scroll=0;showModal();return;
+      }
       if(action==='ideal'||action==='reset'){
         if(action==='ideal') d.ideal=!!+value;
-        else Object.assign(d,defaults,{armor:'medium',enemyLevel:125,includeSecondaries:false,ideal:false});
+        else Object.assign(d,defaults,{armor:'medium',enemyLevel:125,includeSecondaries:false,ideal:false,
+          targetHP:0,cursor:undefined,battle:1});
         d.scroll=dialog.scrollTop;showModal();return
       }
       if(action==='armor') {
@@ -260,6 +280,7 @@
   window.Damage={render,setCats(pair){
     const d=modalStack.at(-1);if(d?.view!=='damage')return;
     d.pair=pair;const y=dialog.scrollTop;
-    dialog.querySelector('#dmgResult').innerHTML=report(d);dialog.scrollTop=y;
+    const out=dialog.querySelector('#dmgResult');
+    out.innerHTML=report(d);BattleView.bind(out,d);dialog.scrollTop=y;
   }};
 })();

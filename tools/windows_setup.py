@@ -95,9 +95,17 @@ def build(tmp):
     app, wix = tmp / "app", tmp / "wix"
     version = collect(app)
     unpack(PYTHON, app / "runtime")
+    sys.path.insert(0, str(app))
+    sys.dont_write_bytecode = True
+    from trials import compile_engine
+    source = subprocess.check_output(["git", "show", ":BattleTrials.cs"], cwd=ROOT)
+    (tmp / "BattleTrials.cs").write_bytes(source)
+    compile_engine(tmp / "BattleTrials.cs", app / "runtime" / "BattleTrials.exe")
     with (app / "runtime/python314._pth").open("ab") as config:
         config.write(b"..\r\n")
     unpack(WIX, wix)
+    if any(path.name == '__pycache__' or path.suffix in ('.pyc', '.pyo') for path in app.rglob('*')):
+        raise ValueError('Unexpected Python bytecode in the installation image')
     manifest(app, tmp / "files.wxs")
     target = OUT / f"AzurLane-Harbor-{version}-win-x64-Setup.msi"
     subprocess.run([wix / "candle.exe", "-nologo", "-arch", "x64", f"-dVersion={version}",

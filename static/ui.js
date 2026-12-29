@@ -52,7 +52,7 @@ const iconItem=(e,plus=null)=>`<span class="item rank${e?.unique!=null?e.rarity+
 const defaultFilters=()=>({q:'',state:'',type:'',nation:'',rarity:'',cat:'equips',p:0,sort:'level',onlyLocked:false,routes:[],availability:'',pool:''});
 let filters=defaultFilters();
 const theme=()=>localStorage.harborTheme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-const setTheme=()=>{document.documentElement.dataset.theme=theme();document.documentElement.lang={cn:'zh-CN',en:'en',jp:'ja'}[lang];document.title='Harbor 3.2 — '+L(page)};
+const setTheme=()=>{document.documentElement.dataset.theme=theme();document.documentElement.lang={cn:'zh-CN',en:'en',jp:'ja'}[lang];document.title='Harbor 3.3 — '+L(page)};
 setTheme();
 async function api(name,method='GET',target=null){
  const headers={'X-Harbor':session?.token||'','X-Harbor-Profile':Profiles.id()};
@@ -107,7 +107,7 @@ function newPlan(p){plans.push(p);changePlan(plans.length-1)}
 // Older services may serve a new index but still lack the new routes.
 function waitForUpgrade(){
  clearInterval(keepAlive);
- const title=tr('正在切换到 Harbor 3.2','Switching to Harbor 3.2','Harbor 3.2 に切り替え中');
+ const title=tr('正在切换到 Harbor 3.3','Switching to Harbor 3.3','Harbor 3.3 に切り替え中');
  const detail=tr('旧版服务将在空闲约 10 分钟后退出。本页会自动重试，已保存的编队会保留。','The previous service exits after about 10 minutes of inactivity. This page will retry automatically. Saved fleets are preserved.','旧バージョンのサービスは約10分間操作がないと終了し、自動的に再試行します。保存済みの編成は保持されます。');
  main.innerHTML=`<div class="wait" style="min-height:60vh;flex-direction:column;text-align:center"><img width="56" src="logo.svg" alt=""><h2>${title}</h2><p>${detail}</p></div>`;
  setTimeout(async()=>{
@@ -121,7 +121,7 @@ function waitForUpgrade(){
 async function load(afterUpdate=false){
  try{
  session=await api('session');
- if(/^(2\.|3\.[01]\.)/.test(session.version))return waitForUpgrade();
+ if(/^(2\.|3\.[012]\.)/.test(session.version))return waitForUpgrade();
  if(session.hasSnapshot===false){
   render();
   if(session.state.running){job=session.state;push('progress');poll()}
@@ -385,8 +385,8 @@ function showModal(){
   <h3>${L('skills')}</h3>${s.skills.map(x=>`<div class="line skill"><span>${esc(tr(x.name_cn,skillNames[x.id]||x.name_jp,x.name_jp)||x.id)}</span><b>Lv.${x.level}</b></div>`).join('')||'—'}`:`<h3>${was?L('past'):L('locked')}</h3>${was?.lv_max?'Lv.'+was.lv_max:''}`}${sourcePanel(o)}</div></div>`;
   foot=btn('pin:'+o.id,'Star',L(+localStorage[Profiles.key('harborPin')]===o.id?'pinned':'pin'),'pin-button')+btn('art:'+o.id+':'+(+r),'Expand',L('art'))+(!s||!Engine.pool(0).includes(s)&&!Engine.pool(3).includes(s)?'':btn('assign:'+s.id,'Plus',L('add'),'primary'));break}
  case 'art':{
-  wide=true;const o=cat.ships[d.g];head=esc(nm(o));body=`<div class="fullart">${img(o,true,d.r,'artimg')}</div>`;
-  foot=(o.retro_art?btn('retro','ArrowRightLeft',L(d.r?'normal':'retro')):'')+link(o.wiki,'Wiki');break}
+  wide=true;const o=cat.ships[d.g];head=esc(nm(o));
+  body=ArtViewer.render(o,d.r);after=ArtViewer.bind;break}
  case 'assign':{
   const s=byId.get(d.id),n=Engine.pool(0).includes(s)?0:3;head=L('add')+' / '+esc(nm(def(s)));
   body=[n,n+1,n+2].map(i=>btn('assignTo:'+i,'ArrowRight',L(n?'front':'main')+' '+(i%3+1)+'　'+(slots()[i]?shipName(slots()[i]):L('empty')),'option')).join('');break}
@@ -412,8 +412,8 @@ function showModal(){
  case 'oilCalc':{const result=Planner.oilWindow(d);head=result.head;body=result.body;break}
  case 'poolList':head=Banners.heading();body=Banners.details();break;
  case 'overview':case 'pilot':case 'profiles':case 'prefs':case 'eventTeams':case 'crossFleet':case 'tactics':case 'sortie':
- case 'theory':case 'siren':case 'recommend':case 'damage':{
-  const views={overview:FleetMode,pilot:Pilot,profiles:Profiles,prefs:FleetPrefs,eventTeams:EventTeams,crossFleet:CrossFleet,tactics:Tactics,
+ case 'theory':case 'siren':case 'recommend':case 'damage':case 'campaignRun':{
+  const views={campaignRun:CampaignRunView,overview:FleetMode,pilot:Pilot,profiles:Profiles,prefs:FleetPrefs,eventTeams:EventTeams,crossFleet:CrossFleet,tactics:Tactics,
     sortie:Sortie,theory:TheoryView,siren:Siren,damage:Damage,recommend:Planner};
   const result=views[d.view].render(d);
   head=result.head;body=result.body;foot=result.foot||'';wide=true;after=result.after;break}
@@ -593,6 +593,7 @@ function act(code){
  case 'fp':FleetPrefs.act(d,x,y);break;
  case 'eventTeams':push(k,EventTeams.start());break;
  case 'ev':EventTeams.act(d,x,y);break;
+ case 'campaignRun':CampaignRunView.open(d?.view==='eventTeams'?d:plan());break;
  case 'crossFleet':push(k,CrossFleet.start());break;
  case 'cf':CrossFleet.act(d,x,y);break;
  case 'tactics':push(k,Tactics.start());break;
@@ -632,7 +633,7 @@ function act(code){
  case 'oilCalc':push(k,{mobPlan:pi,bossPlan:pi,stage:0});break;
  case 'train':push('recommend',Planner.start('train',i,j));break;
  case 'damage':push('damage',FleetMode.damage(slots()));break;
- case 'optDps':push('damage',{...FleetMode.damage(preview),baseline:clone(slots())});break;
+ case 'optDps':push('damage',{...FleetMode.damage(preview),baseline:clone(slots()),baselineContext:FleetMode.damage(slots())});break;
  case 'mode':mode=x;showModal();break;
  case 'apply':if(change(clone(preview))){si=Math.max(0,slots().findIndex(Boolean));tab='edit';closeAll();fleet();toast(L('saved'))}break;
  case 'confirmPlan':{

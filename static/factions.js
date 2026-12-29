@@ -1,5 +1,5 @@
 /* JP fleet effects with known starting conditions. See data/FACTIONS.md.
- * Display target coverage and rank potential teammates only. No damage changes. */
+ * attrs carries the offensive percentages for the separate rDPS calculation. */
 (function (root) {
   'use strict';
 
@@ -28,7 +28,7 @@
       10300({allies, pct, add}) {
         add(allies, `同队皇家炮击、雷击、航空、防空、装填、机动 +${pct}%`,
           `Royal Navy allies gain ${pct}% FP, TRP, AVI, AA, RLD and EVA`,
-          `同隊のロイヤル艦の火力・雷装・航空・対空・装填・回避 +${pct}%`);
+          `同隊のロイヤル艦の火力・雷装・航空・対空・装填・回避 +${pct}%`, {fp:pct,trp:pct,avi:pct,rld:pct});
       }
     },
     30505: {
@@ -37,10 +37,10 @@
         const targets = pos === 0 ? allies : [];
         add(targets, `任旗舰时，重樱炮击 +${fire}%，装填、命中 +${reload}%`,
           `As flagship, Sakura Empire ships gain ${fire}% FP and ${reload}% RLD and ACC`,
-          `旗艦時、重桜艦の火力 +${fire}%、装填・命中 +${reload}%`);
+          `旗艦時、重桜艦の火力 +${fire}%、装填・命中 +${reload}%`, {fp:fire,rld:reload,hit:reload});
         add(targets.filter(carrier), `任旗舰时，重樱航母、轻航伤害 +${reload}%`,
           `As flagship, Sakura Empire CVs and CVLs deal ${reload}% more damage`,
-          `旗艦時、重桜空母・軽空母の与ダメージ +${reload}%`);
+          `旗艦時、重桜空母・軽空母の与ダメージ +${reload}%`, {damage:reload});
       }
     },
     40501: {
@@ -48,20 +48,20 @@
         const damage = tenToTwenty[rank];
         add(pos === 0 ? allies.filter(carrier) : [], `任旗舰时，铁血航母、轻航伤害 +${damage}%`,
           `As flagship, Iron Blood CVs and CVLs deal ${damage}% more damage`,
-          `旗艦時、鉄血空母・軽空母の与ダメージ +${damage}%`);
+          `旗艦時、鉄血空母・軽空母の与ダメージ +${damage}%`, {damage});
       },
       12140({allies, rank, add}) {
         const crit = bismarckCrit[rank], reload = fourPointFiveToTwelve[rank];
         add(allies, `同队铁血炮击、鱼雷、航空暴击率 +${crit}%，装填 +${reload}%`,
           `Iron Blood allies gain ${crit}% gun, torpedo and air crit rate and ${reload}% RLD`,
-          `同隊の鉄血艦の砲撃・雷撃・航空クリティカル率 +${crit}%、装填 +${reload}%`);
+          `同隊の鉄血艦の砲撃・雷撃・航空クリティカル率 +${crit}%、装填 +${reload}%`, {rate:crit,rld:reload});
       }
     },
     40505: {
       16770({allies, pct, add}) {
         add(allies, `同队铁血炮击、雷击、防空 +${pct}%`,
           `Iron Blood allies gain ${pct}% FP, TRP and AA`,
-          `同隊の鉄血艦の火力・雷装・対空 +${pct}%`);
+          `同隊の鉄血艦の火力・雷装・対空 +${pct}%`, {fp:pct,trp:pct});
       }
     },
     10517: {
@@ -73,7 +73,7 @@
           `ユニオン2隻以上でユニオン艦の対空 +${pct}%、被ダメージ −5%`);
         add(targets.filter(battleship), `白鹰至少 2 艘时，白鹰战列、战巡炮击 +${fire}%`,
           `With 2+ Eagle Union ships, their BBs and BCs gain ${fire}% FP`,
-          `ユニオン2隻以上でユニオン戦艦・巡戦の火力 +${fire}%`);
+          `ユニオン2隻以上でユニオン戦艦・巡戦の火力 +${fire}%`, {fp:fire});
       }
     },
     30708: {
@@ -84,7 +84,7 @@
           `重桜3隻以上で自身の受ける砲撃・航空ダメージ −${reduction}%`);
         add(ready ? allies.filter(carrier) : [], `重樱至少 3 艘时，重樱航母、轻航航空、命中 +${pct}%`,
           `With 3+ Sakura Empire ships, their CVs and CVLs gain ${pct}% AVI and ACC`,
-          `重桜3隻以上で重桜空母・軽空母の航空・命中 +${pct}%`);
+          `重桜3隻以上で重桜空母・軽空母の航空・命中 +${pct}%`, {avi:pct,hit:pct});
       }
     },
     80501: {
@@ -93,10 +93,10 @@
         const bonus = 1.5 + rank * .5;
         add(targets, `任旗舰时，自由鸢尾、维希教廷炮击、雷击、命中、装填 +${pct}%`,
           `As flagship, Iris Libre and Vichya allies gain ${pct}% FP, TRP, ACC and RLD`,
-          `旗艦時、アイリス・ヴィシア艦の火力・雷装・命中・装填 +${pct}%`);
+          `旗艦時、アイリス・ヴィシア艦の火力・雷装・命中・装填 +${pct}%`, {fp:pct,trp:pct,hit:pct,rld:pct});
         add(targets.filter(m => m.nation === 8), `任旗舰时，自由鸢尾伤害 +${bonus}%`,
           `As flagship, Iris Libre ships deal ${bonus}% more damage`,
-          `旗艦時、アイリス艦の与ダメージ +${bonus}%`);
+          `旗艦時、アイリス艦の与ダメージ +${bonus}%`, {damage:bonus});
         add(targets.filter(m => m.nation === 9), `任旗舰时，维希教廷承伤 −${bonus}%`,
           `As flagship, Vichya ships take ${bonus}% less damage`,
           `旗艦時、ヴィシア艦の被ダメージ −${bonus}%`);
@@ -107,24 +107,24 @@
         const bonus = fourPointFiveToTwelve[rank];
         add(allies.filter(main), `同队撒丁主力炮击、航空、命中 +${bonus}%`,
           `Sardegna main fleet gains ${bonus}% FP, AVI and ACC`,
-          `同隊のサディア主力の火力・航空・命中 +${bonus}%`);
+          `同隊のサディア主力の火力・航空・命中 +${bonus}%`, {fp:bonus,avi:bonus,hit:bonus});
         add(allies.filter(vanguard), `同队撒丁先锋炮击、雷击、机动 +${pct}%`,
           `Sardegna vanguard gains ${pct}% FP, TRP and EVA`,
-          `同隊のサディア前衛の火力・雷装・回避 +${pct}%`);
+          `同隊のサディア前衛の火力・雷装・回避 +${pct}%`, {fp:pct,trp:pct});
       }
     },
     70502: {
       17600({allies, pct, add}) {
         add(allies, `同队北方联合炮击、雷击、航空 +${pct}%`,
           `Northern Parliament allies gain ${pct}% FP, TRP and AVI`,
-          `同隊の北方連合艦の火力・雷装・航空 +${pct}%`);
+          `同隊の北方連合艦の火力・雷装・航空 +${pct}%`, {fp:pct,trp:pct,avi:pct});
       }
     },
     20138: {
       151270({allies, level, add}) {
         add(allies, `同队皇家炮击、雷击、航空 +${level}%`,
           `Royal Navy allies gain ${level}% FP, TRP and AVI`,
-          `同隊のロイヤル艦の火力・雷装・航空 +${level}%`);
+          `同隊のロイヤル艦の火力・雷装・航空 +${level}%`, {fp:level,trp:level,avi:level});
       }
     },
     20513: {
@@ -165,7 +165,7 @@
           `With an Eagle Union CV or CVL, all allies gain ${aa}% AA`,
           `ユニオン空母・軽空母がいれば、味方全員の対空 +${aa}%`);
         add(carriers, `同队白鹰航母、轻航航空 +${pct}%`,
-          `Eagle Union CVs and CVLs gain ${pct}% AVI`, `同隊のユニオン空母・軽空母の航空 +${pct}%`);
+          `Eagle Union CVs and CVLs gain ${pct}% AVI`, `同隊のユニオン空母・軽空母の航空 +${pct}%`, {avi:pct});
       }
     },
     50201: {
@@ -173,7 +173,7 @@
         const bonus = yatSenDamage[rank];
         add(allies.length >= 2 ? allies : [], `东煌至少 2 艘时，东煌伤害 +${bonus}%`,
           `With 2+ Dragon Empery ships, they deal ${bonus}% more damage`,
-          `東煌2隻以上で東煌艦の与ダメージ +${bonus}%`);
+          `東煌2隻以上で東煌艦の与ダメージ +${bonus}%`, {damage:bonus});
       }
     },
     90202: {
@@ -181,7 +181,8 @@
         const interval = marseillaiseInterval[rank], bonus = 3.5 + rank * .5;
         add(fleet.filter(french), `自身在场时，自由鸢尾、维希教廷炮击、雷击、航空、装填 +${bonus}%，每 ${interval} 秒回复 1% 耐久`,
           `While afloat, Iris Libre and Vichya ships gain ${bonus}% FP, TRP, AVI and RLD and heal 1% HP every ${interval}s`,
-          `自身健在時、アイリス・ヴィシア艦の火力・雷装・航空・装填 +${bonus}%、${interval}秒ごとに耐久1%回復`);
+          `自身健在時、アイリス・ヴィシア艦の火力・雷装・航空・装填 +${bonus}%、${interval}秒ごとに耐久1%回復`,
+          {fp:bonus,trp:bonus,avi:bonus,rld:bonus});
       }
     }
   };
@@ -220,10 +221,11 @@
         const apply = skills[skill.id], level = skill.level;
         if (!apply || !Number.isInteger(level) || level < 1 || level > 10) continue;
         const rank = level - 1;
-        function add(recipients, cn, en, jp) {
+        function add(recipients, cn, en, jp, attrs=null) {
           const targets = recipients.map(m => m.pos);
-          effects.push({provider:member.pos, targets, active:targets.length > 0,
-            text:`Lv.${level} · ${words(cn, en, jp)}`});
+          const label=words(cn,en,jp);
+          effects.push({provider:member.pos, targets, active:targets.length > 0, skill:skill.id, level, attrs,
+            label, text:`Lv.${level} · ${label}`});
           for (const pos of targets) {
             if (pos !== member.pos) coverage[pos] = Math.max(coverage[pos], 1 + rank / 9);
           }

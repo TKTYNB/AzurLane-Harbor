@@ -83,7 +83,7 @@ def _stamp(path):
     return info.st_ino, info.st_size, info.st_mtime_ns
 
 
-def _build(temp, script, region='JP'):
+def _build(temp, script, region='JP', args=()):
     exe = Path(sys.executable).with_name('python.exe')
     cmd = [str(exe if exe.is_file() else sys.executable), '-X', 'utf8', '-B']
     # Windows' isolated runtime ignores the script directory in sys.path.
@@ -93,6 +93,7 @@ def _build(temp, script, region='JP'):
                      'sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name="__main__")')
         cmd.extend(['-c', bootstrap])
     cmd.append(str(temp / script))
+    cmd.extend(args)
     try:
         result = subprocess.run(cmd, cwd=str(temp), capture_output=True, timeout=480,
                                 env=dict(os.environ, HARBOR_REGION=region), creationflags=FLAGS)

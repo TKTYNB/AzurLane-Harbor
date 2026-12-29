@@ -102,6 +102,13 @@ def stages(data):
             continue
         row.update(formations(body, groups))
         row.update(battles(key, body, levels, multi))
+        row.update(recon=read(body,"avoid_require"), investigation=read(body,"investigation_ratio"),
+                   avoid=read(body,"avoid_ratio"), ambush=bool(read(body,"is_ambush")),
+                   airRaid=bool(read(body,"is_air_attack")))
+        risk = literal(body, "risk_levels")
+        if risk:
+            row["risk"] = dict(max=risk[0][0], levels=risk, rate=read(body, "mitigation_rate"),
+                               level=read(body, "mitigation_level"))
         row.update(entry=read(body, "oil"), caps=literal(body, "use_oil_limit") or [0, 0, 0],
                    unlockLevel=read(body, "unlocklevel"), air=read(body, "air_dominance"),
                    bestAir=read(body, "best_air_dominance"), ammo=read(body, "ammo_total"))

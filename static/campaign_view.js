@@ -157,15 +157,49 @@
    tr('优先战斗机搭载量，需在游戏内核对拦截机。','Fighter capacity first. Check interceptors in game.','戦闘機数優先。迎撃機はゲーム内で確認。');
   return `<div class="cpSupport"><b>${label}</b> ${esc(names)} <small>${note}</small></div>`;
  }
- function summary(d,m,{flat,copies}){
+ const metrics={
+  aa:['防空指数','AA rating','対空指数'],intercept:['自动迎击槽','Interceptor slots','自動迎撃枠'],
+  asw:['实装反潜舰','ASW ships','対潜装備艦'],sustain:['续航指数','Recovery','回復指数'],
+  lead:['领舰承伤','Lead durability','先頭耐久'],guard:['副炮拦截舰','Secondary guns','副砲迎撃艦'],
+  level:['最低等级','Lowest level','最低レベル'],dps:['武器 DPS','Weapon DPS','武器DPS'],
+  faction:['阵营协同','Faction synergy','陣営連携'],surface:['战列主炮舰','Ships with BB guns','戦艦主砲搭載艦']
+ };
+ function readinessPanel(d,m,state){
+  const ratings=root.Squad?.assess(m,d,state);
+  if(!ratings?.length)return '';
+  const title=k=>k?'Boss':d.solo||m.fleets===1?tr('全清','Solo','全戦'):tr('道中','Mobs','道中');
+  const label=key=>metrics[key]?tr(...metrics[key]):esc(key);
+  const gap=t=>t.key!=='dps'&&t.key!=='faction'&&t.value<t.target;
+  const heads=ratings.map(({index,score,metrics})=>{
+   const weak=metrics.filter(gap).sort((a,b)=>b.weight*(100-b.credit)-a.weight*(100-a.credit))[0];
+   return `<span>${title(index)} <b>${score} / 100</b>
+    ${weak?`<em>${label(weak.key)} ${weak.value} / ${weak.target}</em>`:''}</span>`;
+  });
+  const blocks=ratings.map(({index,metrics})=>`<section><b>${title(index)}</b>${metrics.map(t=>
+   `<div class="cpMetric ${gap(t)?'cpGap':''}"><span>${label(t.key)}</span>
+    <strong>${t.value} / ${t.target}</strong><small>${t.weight}%</small>
+    <span class="cpTrack"><i style="width:${t.credit}%"></i></span></div>`).join('')}</section>`);
+  return `<details class="cpRating"><summary>${tr('整队评估','Fleet readiness','艦隊評価')}　${heads.join('')}</summary>
+    <p>${tr('按实装评估，显示现值 / 参考值和权重。优先留意标黄的短板。评分用于比较阵容，不代表通关率或出击门槛。',
+       'Equipped value / reference and weight. Check amber gaps first. Scores compare fleets, not odds of clearing or entry requirements.',
+       '装備込みの値 / 目安と重み。黄色の不足項目を優先して確認。点数は比較用で、勝率や出撃条件ではありません。')}</p>
+    <div class="cpScores">${blocks.join('')}</div>
+    <p>${tr('防空、迎击、反潜与续航接近目标后加分递减。续航按已识别的常驻与条件治疗估算，未模拟实际奶量。',
+        'AA, interceptors, ASW and healing have diminishing returns. Recovery measures known healing roles, not HP restored.',
+        '対空・迎撃・対潜・回復は目安に近づくほど加点が減少。回復は対応する役割の目安で、実際の回復量は未計算です。')}</p></details>`;
+ }
+ function summary(d,m,state){
+  const {flat,copies}=state;
   const label=tr('自律开荒','Auto clear','オート攻略');
   const tags=[d.goal==='push'&&label,m.unlockLevel>0&&tr('指挥官 Lv.','Commander Lv.','指揮官Lv.')+m.unlockLevel,
    m.bossLevel&&'Boss Lv.'+m.bossLevel,m.bestAir>0&&tr('参考制空 ','Air reference ','参考制空 ')+m.bestAir].filter(Boolean);
   const shortage=Number(extra.player?.level)<m.unlockLevel;
   const status=shortage?`<span class="ev-issue">${tr('指挥官等级不足','Commander level too low','指揮官レベル不足')}</span>`:'';
   return `<div class="cpSummary"><div class="cpHead"><b>${esc(title(d))} ${esc(m.stage)}</b>
-   <span>${esc(tags.join(' · '))}</span>${status}${subSummary(d,m)}</div>
-   ${root.Campaign?.advice(m,flat,d,copies)||''}${support(d,m,flat)}</div>`;
+   <span>${esc(tags.join(' · '))}</span>${status}${subSummary(d,m)}
+   ${btn('campaignRun','ChartNoAxesCombined',tr('整轮推演','Simulate sortie','出撃シミュレーション'))}</div>
+   ${root.CampaignRunView?.airSummary(m,state,d)||''}
+   ${readinessPanel(d,m,state)}${root.Campaign?.advice(m,flat,d,copies)||''}${support(d,m,flat)}</div>`;
  }
  function saved(d){
   const m=stage(d);
